@@ -1,0 +1,100 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"log"
+
+	amqp "github.com/rabbitmq/amqp091-go"
+)
+
+const (
+	rabbitUser = "admin"
+	rabbitPass = "admin"
+	rabbitHost = "localhost"
+	queueName  = "weather_queue"
+)
+
+type WeatherMessage struct {
+	Temperature float64 `json:"temperature"`
+	Humidity    float64 `json:"humidity"`
+	WindSpeed   float64 `json:"wind_speed"`
+	Condition   string  `json:"condition"`
+	Source      string  `json:"source"`
+}
+
+func main() {
+	// Build the RabbitMQ connection URL
+	rabbitURL := fmt.Sprintf("amqp://%s:%s@%s:5672/", rabbitUser, rabbitPass, rabbitHost)
+
+	connection, err := amqp.Dial(rabbitURL)
+	if err != nil {
+		log.Fatalf("Error connecting to RabbitMQ: %v", err)
+	}
+	defer connection.Close()
+
+	log.Println("Connected to RabbitMQ")
+
+	channel, err := connection.Channel()
+	if err != nil {
+		log.Fatalf("Error opening channel: %v", err)
+	}
+	defer channel.Close()
+
+	// Ensure queue exists
+	_, err = channel.QueueDeclare(
+		queueName,
+		true, // durable
+		false, // delete when unused (auto delete)
+		false, // exclusive
+		false, // no-wait
+		nil,   // arguments
+	)
+	if err != nil {
+		log.Fatalf("Error declaring queue: %v", err)
+	}
+
+	log.Printf("Waiting for messages...")
+
+	msgs, err := channel.Consume(
+		queueName,
+		"",
+		false, // auto-ack disabled - we will manually ack 
+		false,
+		false,
+		false,
+		nil,
+	)
+	if err != nil {
+		log.Fatalf("Error initializing consumer: %v", err)
+	}
+
+	// Main loop to consume
+	forever := make(chan bool)
+
+	go func() {
+		for d := range msgs {
+			log.Println("Received message!")
+
+			var data WeatherMessage
+			if err := json.Unmarshal(d.Body, &data); err != nil {
+				log.Println("Error decoding JSON:", err)
+				d.Nack(false, false)
+				continue
+			}
+
+			// Display received content
+			log.Printf("🌡️ Temperature: %.2f", data.Temperature)
+			log.Printf("💧 Humidity: %.2f", data.Humidity)
+			log.Printf("💨 Wind Speed: %.2f", data.WindSpeed)
+			log.Printf("🌤️ Condition: %s", data.Condition)
+			log.Printf("🔍 Source: %s", data.Source)
+
+			// Manual ACK
+			d.Ack(false)
+			log.Println("Message processed and acknowledged!\n")
+		}
+	}()
+
+	<-forever
+}
