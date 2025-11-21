@@ -4,8 +4,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
-
+	
 	amqp "github.com/rabbitmq/amqp091-go"
+	"weather-worker/helpers"
 )
 
 const (
@@ -13,6 +14,7 @@ const (
 	rabbitPass = "admin"
 	rabbitHost = "localhost"
 	queueName  = "weather_queue"
+	maxRetries  = 3
 )
 
 type WeatherMessage struct {
@@ -74,12 +76,21 @@ func main() {
 
 	go func() {
 		for d := range msgs {
-			log.Println("Received message!")
+			retryCount := helpers.GetRetryCount(d.Headers)
+			log.Printf("Current attempt: %d\n", retryCount+1)
 
 			var data WeatherMessage
 			if err := json.Unmarshal(d.Body, &data); err != nil {
 				log.Println("Error decoding JSON:", err)
-				d.Nack(false, false)
+				helpers.HandleRetryOrFail(channel, &d, retryCount, maxRetries, queueName, "Invalid JSON")
+				continue
+			}
+
+			log.Println("Received message!")
+
+			// TODO: Create real validation logic of data
+			if data.Temperature < -100 || data.Temperature > 60 {
+				helpers.HandleRetryOrFail(channel, &d, retryCount, maxRetries, queueName, "Temperature out of range")
 				continue
 			}
 
