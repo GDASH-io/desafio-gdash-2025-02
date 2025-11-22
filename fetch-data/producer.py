@@ -16,12 +16,10 @@ def main():
     )
   )
   channel = connection.channel()
-  # Ensure the queue exists
-  channel.queue_declare(queue=QUEUE_NAME, durable=True)
 
   # Test message (JSON)
   message = {
-    "temperature": 25.3,
+    "temperature": -25.3,
     "humidity": 60,
     "wind_speed": 4.1,
     "condition": "clear",
