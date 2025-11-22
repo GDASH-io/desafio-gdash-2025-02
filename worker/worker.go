@@ -7,6 +7,7 @@ import (
 	
 	amqp "github.com/rabbitmq/amqp091-go"
 	"weather-worker/helpers"
+	"weather-worker/validations"
 )
 
 const (
@@ -133,9 +134,16 @@ func main() {
 
 			log.Println("Received message!")
 
-			// TODO: Create real validation logic of data
-			if data.Temperature < -100 || data.Temperature > 60 {
+			if !validations.IsValidTemperature(data.Temperature) {
 				helpers.HandleRetryOrFail(channel, &d, retryCount, maxRetries, queueName, "Temperature out of range")
+				continue
+			}
+			if !validations.IsValidHumidity(data.Humidity) {
+				helpers.HandleRetryOrFail(channel, &d, retryCount, maxRetries, queueName, "Humidity out of range")
+				continue
+			}
+			if !validations.IsValidWindSpeed(data.WindSpeed) {
+				helpers.HandleRetryOrFail(channel, &d, retryCount, maxRetries, queueName, "Wind speed out of range")
 				continue
 			}
 

@@ -19,7 +19,7 @@ def main():
 
   # Test message (JSON)
   message = {
-    "temperature": -25.3,
+    "temperature": 25.3,
     "humidity": 60,
     "wind_speed": 4.1,
     "condition": "clear",
