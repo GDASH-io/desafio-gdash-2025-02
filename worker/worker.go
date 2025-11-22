@@ -43,6 +43,10 @@ func main() {
 	}
 	defer channel.Close()
 
+	args := amqp.Table{
+		"x-dead-letter-exchange":    "weather_dlx",
+		"x-dead-letter-routing-key": "weather_dlq",
+	}
 	// Ensure queue exists
 	_, err = channel.QueueDeclare(
 		queueName,
@@ -50,13 +54,54 @@ func main() {
 		false, // delete when unused (auto delete)
 		false, // exclusive
 		false, // no-wait
-		nil,   // arguments
+		args,   // arguments
 	)
 	if err != nil {
 		log.Fatalf("Error declaring queue: %v", err)
 	}
 
-	log.Printf("Waiting for messages...")
+	// Dead letter exchange
+	err = channel.ExchangeDeclare(
+		"weather_dlx",
+		"direct",
+		true,
+		false,
+		false,
+		false,
+		nil,
+	)
+	if err != nil {
+		log.Fatalf("Error declaring DLX: %v", err)
+	}
+	log.Println("DLX declared")
+	
+	// Dead letter queue
+	_, err = channel.QueueDeclare(
+		"weather_dlq",
+		true,
+		false,
+		false,
+		false,
+		nil,
+	)
+	if err != nil {
+		log.Fatalf("Error declaring DLQ: %v", err)
+	}
+	log.Println("DLQ declared")
+
+	// Bind DLQ to DLX
+	err = channel.QueueBind(
+		"weather_dlq",
+		"weather_dlq",
+		"weather_dlx",
+		false,
+		nil,
+	)
+	if err != nil {
+		log.Fatalf("Error binding DLQ: %v", err)
+	}
+
+	log.Printf("Waiting for messages...\n")
 
 	msgs, err := channel.Consume(
 		queueName,

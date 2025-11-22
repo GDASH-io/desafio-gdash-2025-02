@@ -18,7 +18,7 @@ func HandleRetryOrFail(
 	if retryCount+1 >= maxRetries {
 		// Retry limit reached, discard the message
 		log.Printf("Permanent error: %s → discarding message.\n", reason)
-		d.Nack(false, false) // discard
+		d.Nack(false, false) // send to DLQ because DLX was configured
 		return
 	}
 
