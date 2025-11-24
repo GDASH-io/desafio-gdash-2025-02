@@ -152,6 +152,15 @@ func main() {
 
 			data.Condition = helpers.WeatherCodeToText(data.WeatherCode)
 
+			apiURL := "http://localhost:3333/weather/logs"
+
+			err = helpers.SendToAPI(apiURL, data)
+			if err != nil {
+				log.Println("Error sending to API:", err)
+				helpers.HandleRetryOrFail(channel, &d, retryCount, maxRetries, queueName, "API send failure")
+				continue
+			}
+
 			// Display received content
 			log.Printf("🌡️ Temperature: %.2f", data.Temperature)
 			log.Printf("💧 Humidity: %.2f", data.Humidity)
