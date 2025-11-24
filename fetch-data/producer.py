@@ -1,3 +1,4 @@
+from weather_api import fetch_weather
 import json
 import pika 
 
@@ -7,6 +8,11 @@ RABBITMQ_PASSWORD = "admin"
 QUEUE_NAME = "weather_queue"
 
 def main():
+  data = fetch_weather()
+  if not data:
+    print("No data returned from API. Aborting publish.")
+    return
+
   credentials = pika.PlainCredentials(RABBITMQ_USER, RABBITMQ_PASSWORD)
 
   connection = pika.BlockingConnection(
@@ -17,20 +23,20 @@ def main():
   )
   channel = connection.channel()
 
-  # Test message (JSON)
-  message = {
-    "temperature": 25.3,
-    "humidity": 60,
-    "wind_speed": 4.1,
-    "condition": "clear",
-    "source": "python_test"
-  }
+  channel.queue_declare(
+    queue=QUEUE_NAME, 
+    durable=True, 
+    arguments={
+      "x-dead-letter-exchange": "weather_dlx",
+      "x-dead-letter-routing-key": "weather_dlq"
+    }
+  )
 
   # Publish the message to the queue
   channel.basic_publish(
     exchange="",
     routing_key=QUEUE_NAME,
-    body=json.dumps(message),
+    body=json.dumps(data),
     properties=pika.BasicProperties(
       delivery_mode=2,  # Make message persistent
     )
