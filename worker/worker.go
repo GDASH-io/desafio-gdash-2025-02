@@ -19,11 +19,14 @@ const (
 )
 
 type WeatherMessage struct {
-	Temperature float64 `json:"temperature"`
-	Humidity    float64 `json:"humidity"`
-	WindSpeed   float64 `json:"wind_speed"`
-	Condition   string  `json:"condition"`
-	Source      string  `json:"source"`
+	Temperature     float64 `json:"temperature"`
+	Humidity        float64 `json:"humidity"`
+	WindSpeed       float64 `json:"wind_speed"`
+	WeatherCode     int     `json:"weather_code"`
+	Condition       string  `json:"condition"`
+	PrecipitationMM float64 `json:"precipitation_mm"`
+	RainProbability float64 `json:"rain_probability"`
+	Source          string  `json:"source"`
 }
 
 func main() {
@@ -147,11 +150,15 @@ func main() {
 				continue
 			}
 
+			data.Condition = helpers.WeatherCodeToText(data.WeatherCode)
+
 			// Display received content
 			log.Printf("🌡️ Temperature: %.2f", data.Temperature)
 			log.Printf("💧 Humidity: %.2f", data.Humidity)
 			log.Printf("💨 Wind Speed: %.2f", data.WindSpeed)
-			log.Printf("🌤️ Condition: %s", data.Condition)
+			log.Printf("🌤️ Condition: %s (%d)", data.Condition, data.WeatherCode)
+			log.Printf("🌧️ Precipitation: %.2f mm", data.PrecipitationMM)
+			log.Printf("☔ Rain Probability: %.0f%%", data.RainProbability)
 			log.Printf("🔍 Source: %s", data.Source)
 
 			// Manual ACK
