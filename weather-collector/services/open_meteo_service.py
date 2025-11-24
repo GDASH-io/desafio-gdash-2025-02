@@ -11,18 +11,16 @@ class OpenMeteoService(WeatherService):
         self.timeout = timeout
     
     def get_current(self, latitude: float, longitude: float) -> Weather:
-
-        url = self._build_url(latitude, longitude)
-
-        params = (
-           f"?latitude={latitude}&longitude={longitude}"
+        
+        url = (
+            f"{self.BASE_URL}"
+            f"?latitude={latitude}&longitude={longitude}"
             "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,"
             "weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m"
             "&hourly=precipitation_probability"
             "&timezone=auto"
         )
-        url = f"{self.BASE_URL}{params}"
-        
+               
         try:
             response = requests.get(url, timeout=self.timeout)
             response.raise_for_status()
@@ -33,18 +31,7 @@ class OpenMeteoService(WeatherService):
             raise ValueError(f"Invalid JSON response: {e}")
         
         return self._parse_response(data)
-    
-    def _build_url(self, latitude: float, longitude: float) -> str:
-        #Build API request URL
-        params = (
-            f"?latitude={latitude}&longitude={longitude}"
-            "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,"
-            "weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m"
-            "&hourly=precipitation_probability"
-            "&timezone=auto"
-        )
-        return f"{self.BASE_URL}{params}"
-    
+        
     def _parse_response(self, data: dict) -> Weather:
         #Parse API response into Weather object
         current = data.get("current", {})
