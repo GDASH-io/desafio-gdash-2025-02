@@ -1,50 +1,17 @@
-from weather_api import fetch_weather
-import json
-import pika 
-
-RABBITMQ_HOST = "localhost"
-RABBITMQ_USER = "admin"
-RABBITMQ_PASSWORD = "admin"
-QUEUE_NAME = "weather_queue"
+import schedule
+import time
+from publish_weather_data import publish_weather_data
 
 def main():
-  data = fetch_weather()
-  if not data:
-    print("No data returned from API. Aborting publish.")
-    return
+  publish_weather_data()
 
-  credentials = pika.PlainCredentials(RABBITMQ_USER, RABBITMQ_PASSWORD)
+  schedule.every(60).minutes.do(publish_weather_data)
 
-  connection = pika.BlockingConnection(
-    pika.ConnectionParameters(
-      host=RABBITMQ_HOST, 
-      credentials=credentials
-    )
-  )
-  channel = connection.channel()
+  print("Scheduler started. Running every 60 minutes.")
 
-  channel.queue_declare(
-    queue=QUEUE_NAME, 
-    durable=True, 
-    arguments={
-      "x-dead-letter-exchange": "weather_dlx",
-      "x-dead-letter-routing-key": "weather_dlq"
-    }
-  )
-
-  # Publish the message to the queue
-  channel.basic_publish(
-    exchange="",
-    routing_key=QUEUE_NAME,
-    body=json.dumps(data),
-    properties=pika.BasicProperties(
-      delivery_mode=2,  # Make message persistent
-    )
-  )
-
-  print("Message sent to RabbitMQ queue.")
-
-  connection.close()
+  while True:
+    schedule.run_pending()
+    time.sleep(1)
 
 if __name__ == "__main__":
   main()
