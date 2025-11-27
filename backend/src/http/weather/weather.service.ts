@@ -20,6 +20,10 @@ export class WeatherService {
     return this.weatherModel.find().sort({ created_at: -1 });
   }
 
+  async findAllLimited(limit: number) {
+    return this.weatherModel.find().sort({ created_at: -1 }).limit(limit);
+  }
+
   async findLatest() {
     return this.weatherModel.findOne().sort({ created_at: -1 }).exec();
   }

@@ -2,6 +2,7 @@ import { Body, Controller, Get, Header, Post, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { WeatherService } from './weather.service';
 import { WeatherDTO } from '../dto/weather.dto';
+import { WeatherInsightsService } from './service/insights.service';
 
 @Controller('weather')
 export class WeatherController {
@@ -39,5 +40,12 @@ export class WeatherController {
   async exportXLSX(@Res() res: Response) {
     const buffer = await this.weatherService.exportXLSX();
     res.end(buffer);
+  }
+
+  @Get('insights/latest')
+  async getLatestInsights() {
+    const lastRecords = await this.weatherService.findAllLimited(12);
+
+    return WeatherInsightsService.generateInsights(lastRecords);
   }
 }
