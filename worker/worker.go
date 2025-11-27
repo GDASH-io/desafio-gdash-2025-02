@@ -172,7 +172,7 @@ func main() {
 
 			// Manual ACK
 			d.Ack(false)
-			log.Println("Message processed and acknowledged!\n")
+			log.Println("Message processed and sent to API!\n")
 		}
 	}()
 

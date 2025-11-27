@@ -3,9 +3,9 @@ package helpers
 import (
     "bytes"
     "encoding/json"
-    "log"
     "net/http"
     "time"
+		"fmt"
 )
 
 func SendToAPI(url string, payload interface{}) error {
