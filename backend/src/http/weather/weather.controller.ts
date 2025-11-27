@@ -1,0 +1,43 @@
+import { Body, Controller, Get, Header, Post, Res } from '@nestjs/common';
+import type { Response } from 'express';
+import { WeatherService } from './weather.service';
+import { WeatherDTO } from '../dto/weather.dto';
+
+@Controller('weather')
+export class WeatherController {
+  constructor(private readonly weatherService: WeatherService) {}
+
+  @Post('logs')
+  async create(@Body() body: WeatherDTO) {
+    return this.weatherService.create(body);
+  }
+
+  @Get('logs')
+  async getAll() {
+    return this.weatherService.findAll();
+  }
+
+  @Get('logs/latest')
+  async getLatest() {
+    return this.weatherService.findLatest();
+  }
+
+  @Get('logs/export.csv')
+  @Header('Content-Type', 'text/csv')
+  @Header('Content-Disposition', 'attachment; filename="weather_logs.csv"')
+  async exportCSV(@Res() res: Response) {
+    const csv = await this.weatherService.exportCSV();
+    res.send(csv);
+  }
+
+  @Header(
+    'Content-Type',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  )
+  @Header('Content-Disposition', 'attachment; filename="weather_logs.xlsx"')
+  @Get('logs/export.xlsx')
+  async exportXLSX(@Res() res: Response) {
+    const buffer = await this.weatherService.exportXLSX();
+    res.end(buffer);
+  }
+}
