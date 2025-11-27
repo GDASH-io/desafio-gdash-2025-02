@@ -18,5 +18,7 @@ export class Weather extends Document {
   @Prop({ required: false }) rain_probability: number;
 
   @Prop({ required: true }) source: string;
+
+  created_at: Date;
 }
 export const WeatherSchema = SchemaFactory.createForClass(Weather);
