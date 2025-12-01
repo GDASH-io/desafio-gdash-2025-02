@@ -28,6 +28,85 @@ export class WeatherService {
     return this.weatherModel.findOne().sort({ created_at: -1 }).exec();
   }
 
+  async getLast7DaysSummary() {
+    // get sunday of current week
+    const now = new Date();
+    const dayOfWeek = now.getDay();
+    const sunday = new Date(now);
+    sunday.setHours(0, 0, 0, 0);
+    sunday.setDate(now.getDate() - dayOfWeek);
+
+    const fullWeek: { day: string }[] = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(sunday);
+      d.setDate(sunday.getDate() + i);
+
+      fullWeek.push({
+        day: d.toISOString().split('T')[0], // YYYY-MM-DD
+      });
+    }
+
+    const weekData: {
+      day: string;
+      avgTemperature: number;
+      avgHumidity: number;
+      avgWindSpeed: number;
+      avgPrecipitation: number;
+      avgRainProbability: number;
+    }[] = await this.weatherModel.aggregate([
+      {
+        $match: {
+          created_at: { $gte: sunday },
+        },
+      },
+      {
+        $group: {
+          _id: {
+            $dateToString: { format: '%Y-%m-%d', date: '$created_at' },
+          },
+          avgTemperature: { $avg: '$temperature' },
+          avgHumidity: { $avg: '$humidity' },
+          avgWindSpeed: { $avg: '$wind_speed' },
+          avgPrecipitation: { $avg: '$precipitation_mm' },
+          avgRainProbability: { $avg: '$rain_probability' },
+        },
+      },
+      {
+        $sort: { _id: 1 },
+      },
+      {
+        $limit: 7,
+      },
+      {
+        $project: {
+          _id: 0,
+          day: '$_id',
+          avgTemperature: 1,
+          avgHumidity: 1,
+          avgWindSpeed: 1,
+
+          avgPrecipitation: 1,
+          avgRainProbability: 1,
+        },
+      },
+    ]);
+
+    const merged = fullWeek.map((d) => {
+      const found = weekData.find((w) => w.day === d.day);
+
+      return {
+        day: d.day,
+        avgTemperature: found?.avgTemperature ?? null,
+        avgHumidity: found?.avgHumidity ?? null,
+        avgWindSpeed: found?.avgWindSpeed ?? null,
+        avgPrecipitation: found?.avgPrecipitation ?? null,
+        avgRainProbability: found?.avgRainProbability ?? null,
+      };
+    });
+
+    return merged;
+  }
+
   async exportCSV() {
     const data = await this.findAll();
 

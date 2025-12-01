@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Header, Post, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  Post,
+  Query,
+  Res,
+} from '@nestjs/common';
 import type { Response } from 'express';
 import { WeatherService } from './weather.service';
 import { WeatherDTO } from '../dto/weather.dto';
@@ -14,13 +22,23 @@ export class WeatherController {
   }
 
   @Get('logs')
-  async getAll() {
-    return this.weatherService.findAll();
+  async getLogs(@Query('limit') limit: number) {
+    if (!limit) return this.weatherService.findAll();
+
+    if (limit < 1 || limit > 24) {
+      return new Error('Invalid hours amount. Must be in range 1 - 24');
+    }
+    return this.weatherService.findAllLimited(limit);
   }
 
   @Get('logs/latest')
   async getLatest() {
     return this.weatherService.findLatest();
+  }
+
+  @Get('logs/week')
+  async getWeek() {
+    return this.weatherService.getLast7DaysSummary();
   }
 
   @Get('logs/export.csv')
