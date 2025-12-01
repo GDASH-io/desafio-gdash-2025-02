@@ -3,46 +3,46 @@ package helpers
 func WeatherCodeToText(code int) string {
 	switch code {
 	case 0:
-		return "Clear sky"
+		return "Céu limpo"
 	case 1:
-		return "Mainly clear"
+		return "Predominantemente limpo"
 	case 2:
-		return "Partly cloudy"
+		return "Parcialmente nublado"
 	case 3:
-		return "Overcast"
+		return "Nublado"
 	case 45:
-		return "Fog"
+		return "Nevoeiro"
 	case 48:
-		return "Depositing rime fog"
+		return "Nevoeiro com geada"
 
 	case 51:
-		return "Light drizzle"
+		return "Garoa fraca"
 	case 53:
-		return "Moderate drizzle"
+		return "Garoa moderada"
 	case 55:
-		return "Dense drizzle"
+		return "Garoa intensa"
 
 	case 61:
-		return "Light rain"
+		return "Chuva fraca"
 	case 63:
-		return "Moderate rain"
+		return "Chuva moderada"
 	case 65:
-		return "Heavy rain"
+		return "Chuva forte"
 
 	case 71:
-		return "Light snow"
+		return "Neve fraca"
 	case 73:
-		return "Moderate snow"
+		return "Neve moderada"
 	case 75:
-		return "Heavy snow"
+		return "Neve forte"
 
 	case 95:
-		return "Thunderstorm"
+		return "Tempestade"
 	case 96:
-		return "Thunderstorm with slight hail"
+		return "Tempestade com granizo leve"
 	case 99:
-		return "Thunderstorm with heavy hail"
+		return "Tempestade com granizo forte"
 	}
 
-	return "Unknown"
+	return "Desconhecido"
 }
