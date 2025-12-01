@@ -1,14 +1,15 @@
 import requests
 import json
 
-LATITUDE = -23.1895
-LONGITUDE = -45.8841
+LATITUDE = -23.2237
+LONGITUDE = -45.9009
 
 API_URL = (
     "https://api.open-meteo.com/v1/forecast"
     f"?latitude={LATITUDE}&longitude={LONGITUDE}"
     "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,"
     "weather_code,precipitation,precipitation_probability"
+    ""
     "&timezone=America%2FSao_Paulo"
 )
 
