@@ -37,7 +37,7 @@ func main() {
 
     apiURL := os.Getenv("API_URL")
     if apiURL == "" {
-        apiURL = "http://localhost:3001/api/weather/logs"
+        apiURL = "http://localhost:3000/api/weather/logs"
     }
 
     conn, err := amqp.Dial(rabbitURL)
@@ -82,6 +82,7 @@ func main() {
                 d.Nack(false, false) 
                 continue
             }
+            
 
             log.Printf("Received data: %+v", data)
 
