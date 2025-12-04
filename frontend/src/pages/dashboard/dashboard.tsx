@@ -1,20 +1,28 @@
 import { CardCurrentWeatherInfo } from "@/components/card-current-weather-info";
 import { Insights } from "@/components/insights";
+import { MonthWeatherChartSummary } from "@/components/month-weather-chart-summary";
 import { TemperatureLastHours } from "@/components/temperature-last-hours-chart";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WeekSummaryBarChart } from "@/components/week-summary-bar-chart";
-import { useCurrentWeather, useWeatherHistory, useWeatherHistoryWeek } from "@/hooks/useWeather";
+import { useCurrentWeather, useWeatherHistory, useWeatherHistoryMonth, useWeatherHistoryWeek } from "@/hooks/useWeather";
 import { CloudRainWind, Droplets, Thermometer, Wind } from "lucide-react";
 
 export function Dashboard() {
   const weatherResponse = useCurrentWeather();
   const weatherLast24HoursResponse = useWeatherHistory(24);
   const weatherWeekResponse = useWeatherHistoryWeek();
+  const weatherMonthResponse = useWeatherHistoryMonth();
 
   const weekTemperature = weatherWeekResponse.data?.map(({ day, avgTemperature}) => ({ day, avgUnit: avgTemperature})) ?? []
   const weekHumidity = weatherWeekResponse.data?.map(({ day, avgHumidity}) => ({ day, avgUnit: avgHumidity})) ?? []
 
   const weatherLast24Hours = weatherLast24HoursResponse.data ?? []
+  const weatherMonth = weatherMonthResponse.data?.map(({ 
+    weekStart,
+    avgTemperature,
+    avgHumidity,
+    avgWindSpeed 
+  }) => ({ weekStart, avgTemperature, avgHumidity, avgWindSpeed })) ?? []
 
   return (
     <div className="min-h-screen">
@@ -88,6 +96,8 @@ export function Dashboard() {
 
           <WeekSummaryBarChart title="temperatura" colorVariant="1" weekSummary={weekTemperature} />
           <WeekSummaryBarChart title="umidade" colorVariant="3" weekSummary={weekHumidity} />
+          
+          <MonthWeatherChartSummary data={weatherMonth} />
         </div>
       </div>
     </div>

@@ -12,6 +12,15 @@ interface WeatherHistoryWeekResponse {
   avgRainProbability: number
 }
 
+interface WeatherHistoryMonthResponse {
+  weekStart: string;
+  avgTemperature: number;
+  avgHumidity: number;
+  avgWindSpeed: number;
+  avgPrecipitation: number;
+  avgRainProbability: number;
+}
+
 export function useCurrentWeather() {
   return useQuery({
     queryKey: ["weather", "current"],
@@ -37,6 +46,16 @@ export function useWeatherHistoryWeek() {
     queryKey: ["weather", "week"],
     queryFn: async () => {
       return api.get("weather/logs/week").json<WeatherHistoryWeekResponse[]>();
+    },
+    staleTime: 1000 * 60,
+  });
+}
+
+export function useWeatherHistoryMonth() {
+  return useQuery({
+    queryKey: ["weather", "month"],
+    queryFn: async () => {
+      return api.get("weather/logs/month").json<WeatherHistoryMonthResponse[]>();
     },
     staleTime: 1000 * 60,
   });
