@@ -107,6 +107,106 @@ export class WeatherService {
     return merged;
   }
 
+  async getLast4WeeksSummary() {
+    // current sunday
+    const now = new Date();
+    const dayOfWeek = now.getUTCDay();
+    const currentSunday = new Date(
+      Date.UTC(
+        now.getUTCFullYear(),
+        now.getUTCMonth(),
+        now.getUTCDate() - dayOfWeek,
+        0,
+        0,
+        0,
+        0,
+      ),
+    );
+
+    // first sunday in the last 4 weeks
+    const firstSunday = new Date(currentSunday);
+    firstSunday.setUTCDate(currentSunday.getUTCDate() - 7 * 3);
+
+    // last 4 weeks list (as Date objects for easier comparison)
+    const weeks: { weekStart: Date; weekStartStr: string }[] = [];
+    for (let i = 0; i < 4; i++) {
+      const w = new Date(firstSunday);
+      w.setUTCDate(firstSunday.getUTCDate() + i * 7);
+
+      weeks.push({
+        weekStart: w,
+        weekStartStr: w.toISOString().split('T')[0],
+      });
+    }
+
+    const weeklyData: {
+      weekStart: Date;
+      avgTemperature: number;
+      avgHumidity: number;
+      avgWindSpeed: number;
+      avgPrecipitation: number;
+      avgRainProbability: number;
+    }[] = await this.weatherModel.aggregate([
+      {
+        $match: {
+          created_at: { $gte: firstSunday },
+        },
+      },
+      {
+        $addFields: {
+          weekStart: {
+            $dateTrunc: {
+              date: '$created_at',
+              unit: 'week',
+              startOfWeek: 'sunday',
+              timezone: 'UTC',
+            },
+          },
+        },
+      },
+      {
+        $group: {
+          _id: '$weekStart',
+          avgTemperature: { $avg: '$temperature' },
+          avgHumidity: { $avg: '$humidity' },
+          avgWindSpeed: { $avg: '$wind_speed' },
+          avgPrecipitation: { $avg: '$precipitation_mm' },
+          avgRainProbability: { $avg: '$rain_probability' },
+        },
+      },
+      { $sort: { _id: 1 } },
+      {
+        $project: {
+          _id: 0,
+          weekStart: '$_id',
+          avgTemperature: 1,
+          avgHumidity: 1,
+          avgWindSpeed: 1,
+          avgPrecipitation: 1,
+          avgRainProbability: 1,
+        },
+      },
+    ]);
+
+    // join aggregate data with basic structure
+    const merged = weeks.map((w) => {
+      const found = weeklyData.find(
+        (week) => week.weekStart.getTime() === w.weekStart.getTime(),
+      );
+
+      return {
+        weekStart: w.weekStartStr,
+        avgTemperature: found?.avgTemperature.toFixed(2) ?? null,
+        avgHumidity: found?.avgHumidity.toFixed(2) ?? null,
+        avgWindSpeed: found?.avgWindSpeed.toFixed(2) ?? null,
+        avgPrecipitation: found?.avgPrecipitation.toFixed(2) ?? null,
+        avgRainProbability: found?.avgRainProbability.toFixed(2) ?? null,
+      };
+    });
+
+    return merged;
+  }
+
   async exportCSV() {
     const data = await this.findAll();
 

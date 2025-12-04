@@ -47,6 +47,12 @@ export class WeatherController {
   }
 
   @UseGuards(AuthGuard('jwt'))
+  @Get('logs/month')
+  async getMonth() {
+    return this.weatherService.getLast4WeeksSummary();
+  }
+
+  @UseGuards(AuthGuard('jwt'))
   @Get('logs/export.csv')
   @Header('Content-Type', 'text/csv')
   @Header('Content-Disposition', 'attachment; filename="weather_logs.csv"')
