@@ -16,13 +16,14 @@ export class AuthService {
     private jwtService: JwtService,
   ) {}
 
-  async signup(email: string, password: string) {
+  async signup(name: string, email: string, password: string) {
     const emailAlreadyExists = await this.userModel.findOne({ email });
     if (emailAlreadyExists) throw new ConflictException('Email já cadastrado');
 
     const hashed = await bcrypt.hash(password, 6);
 
     await this.userModel.create({
+      name,
       email,
       password: hashed,
     });
@@ -42,5 +43,10 @@ export class AuthService {
     });
 
     return { token };
+  }
+
+  async me(userId: string) {
+    const user = await this.userModel.findById(userId).lean();
+    return user;
   }
 }

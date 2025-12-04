@@ -1,17 +1,46 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, Req, Res, Get } from '@nestjs/common';
 import { AuthService } from './auth.service';
+import type { SignInDTO } from '../dto/sign-in.dto';
+import type { Response } from 'express';
+import { Public } from './public';
 
 @Controller('auth')
 export class AuthController {
   constructor(private authService: AuthService) {}
 
-  @Post('sign-up')
-  signup(@Body() body: { email: string; password: string }) {
-    return this.authService.signup(body.email, body.password);
+  @Get('me')
+  async me(@Req() req: { user: { sub: string } }) {
+    console.log(req.user.sub);
+    return this.authService.me(req.user.sub);
   }
 
+  @Public()
+  @Post('sign-up')
+  signup(@Body() body: { name: string; email: string; password: string }) {
+    return this.authService.signup(body.name, body.email, body.password);
+  }
+
+  @Public()
   @Post('sign-in')
-  signin(@Body() body: { email: string; password: string }) {
-    return this.authService.signin(body.email, body.password);
+  async signin(
+    @Body() body: SignInDTO,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const { token } = await this.authService.signin(body.email, body.password);
+
+    res.cookie('token', token, {
+      httpOnly: true,
+      secure: false,
+      sameSite: 'lax',
+      maxAge: 1000 * 60 * 60 * 7, //
+    });
+
+    return { token };
+  }
+
+  @Post('logout')
+  logout(@Res({ passthrough: true }) res: Response) {
+    res.clearCookie('token');
+    return { message: 'Logged out' };
   }
 }
