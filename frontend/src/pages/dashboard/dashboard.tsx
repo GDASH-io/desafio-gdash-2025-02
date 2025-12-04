@@ -1,4 +1,5 @@
 import { CardCurrentWeatherInfo } from "@/components/card-current-weather-info";
+import { Header } from "@/components/header";
 import { Insights } from "@/components/insights";
 import { MonthWeatherChartSummary } from "@/components/month-weather-chart-summary";
 import { TemperatureLastHours } from "@/components/temperature-last-hours-chart";
@@ -26,7 +27,7 @@ export function Dashboard() {
 
   return (
     <div className="min-h-screen">
-      {/* <Header /> */}
+      <Header />
       <div className="px-8 py-4 space-y-6">
         <h1 className="text-3xl font-bold mb-6">Dashboard Climático</h1>
 
