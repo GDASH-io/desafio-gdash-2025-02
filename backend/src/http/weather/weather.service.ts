@@ -5,6 +5,32 @@ import { Weather } from 'src/database/schemas/weather.schema';
 import { WeatherDTO } from '../dto/weather.dto';
 import * as ExcelJS from 'exceljs';
 
+export interface OpenMeteoHourlyForecast {
+  latitude: number;
+  longitude: number;
+  generationtime_ms: number;
+  utc_offset_seconds: number;
+  timezone: string;
+  timezone_abbreviation: string;
+  elevation: number;
+
+  hourly: {
+    time: string[]; // ISO strings
+    temperature_2m: number[]; // same length as time[]
+  };
+
+  hourly_units: {
+    time: string; // "iso8601"
+    temperature_2m: string; // "°C"
+  };
+}
+
+export interface HourTemperaturePoint {
+  hour: number; // 0–23
+  temperature: number; // °C
+  source: 'historical' | 'forecast';
+}
+
 @Injectable()
 export class WeatherService {
   constructor(
@@ -26,6 +52,61 @@ export class WeatherService {
 
   async findLatest() {
     return this.weatherModel.findOne().sort({ created_at: -1 }).exec();
+  }
+
+  async getTodayHourly() {
+    const now = new Date();
+    const startOfDay = new Date();
+    startOfDay.setHours(0, 0, 0, 0);
+
+    const historicalRaw = await this.weatherModel.aggregate<{
+      hour: number;
+      temperature: number;
+    }>([
+      {
+        $match: {
+          created_at: { $gte: startOfDay, $lte: now },
+        },
+      },
+      {
+        $project: {
+          hour: { $hour: '$created_at' },
+          temperature: 1,
+        },
+      },
+      { $sort: { hour: 1 } },
+    ]);
+
+    const historical: HourTemperaturePoint[] = historicalRaw.map((h) => ({
+      hour: h.hour,
+      temperature: h.temperature,
+      source: 'historical',
+    }));
+
+    const forecast: OpenMeteoHourlyForecast = (await fetch(
+      `https://api.open-meteo.com/v1/forecast?latitude=-23.55&longitude=-46.63&hourly=temperature_2m`,
+    ).then((res) => res.json())) as OpenMeteoHourlyForecast;
+
+    const today = now.toISOString().split('T')[0];
+
+    const forecastToday: HourTemperaturePoint[] = forecast.hourly.time
+      .map((timeStr, index) => {
+        const date = new Date(timeStr);
+        return {
+          hour: date.getHours(),
+          temperature: forecast.hourly.temperature_2m[index],
+          dateStr: timeStr,
+        };
+      })
+      .filter((x) => x.dateStr.startsWith(today))
+      .filter((x) => x.hour > now.getHours())
+      .map((x) => ({
+        hour: x.hour,
+        temperature: x.temperature,
+        source: 'forecast',
+      }));
+
+    return [...historical, ...forecastToday];
   }
 
   async getLast7DaysSummary() {

@@ -38,6 +38,11 @@ export class WeatherController {
     return this.weatherService.findLatest();
   }
 
+  @Get('logs/hourly-today')
+  async getHourlyToday() {
+    return this.weatherService.getTodayHourly();
+  }
+
   @Get('logs/week')
   async getWeek() {
     return this.weatherService.getLast7DaysSummary();
