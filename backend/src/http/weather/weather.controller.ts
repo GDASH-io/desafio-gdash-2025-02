@@ -6,24 +6,23 @@ import {
   Post,
   Query,
   Res,
-  UseGuards,
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { WeatherService } from './weather.service';
 import { WeatherDTO } from '../dto/weather.dto';
 import { WeatherInsightsService } from './service/insights.service';
-import { AuthGuard } from '@nestjs/passport';
+import { Public } from '../auth/public';
 
 @Controller('weather')
 export class WeatherController {
   constructor(private readonly weatherService: WeatherService) {}
 
+  @Public()
   @Post('logs')
   async create(@Body() body: WeatherDTO) {
     return this.weatherService.create(body);
   }
 
-  @UseGuards(AuthGuard('jwt'))
   @Get('logs')
   async getLogs(@Query('limit') limit: number) {
     if (!limit) return this.weatherService.findAll();
@@ -34,25 +33,21 @@ export class WeatherController {
     return this.weatherService.findAllLimited(limit);
   }
 
-  @UseGuards(AuthGuard('jwt'))
   @Get('logs/latest')
   async getLatest() {
     return this.weatherService.findLatest();
   }
 
-  @UseGuards(AuthGuard('jwt'))
   @Get('logs/week')
   async getWeek() {
     return this.weatherService.getLast7DaysSummary();
   }
 
-  @UseGuards(AuthGuard('jwt'))
   @Get('logs/month')
   async getMonth() {
     return this.weatherService.getLast4WeeksSummary();
   }
 
-  @UseGuards(AuthGuard('jwt'))
   @Get('logs/export.csv')
   @Header('Content-Type', 'text/csv')
   @Header('Content-Disposition', 'attachment; filename="weather_logs.csv"')
@@ -61,7 +56,6 @@ export class WeatherController {
     res.send(csv);
   }
 
-  @UseGuards(AuthGuard('jwt'))
   @Header(
     'Content-Type',
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -73,7 +67,6 @@ export class WeatherController {
     res.end(buffer);
   }
 
-  @UseGuards(AuthGuard('jwt'))
   @Get('insights/latest')
   async getLatestInsights() {
     const lastRecords = await this.weatherService.findAllLimited(12);
