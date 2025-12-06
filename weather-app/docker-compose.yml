@@ -1,0 +1,132 @@
+version: '3.8'
+
+services:
+  weather-mongodb:
+    container_name: weather-mongodb
+    image: mongo:8.0
+    restart: always
+    ports:
+      - '27017:27017'
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+      MONGO_INITDB_DATABASE: weather-db
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - weather-network
+
+  weather-mongo-express:
+    container_name: weather-mongo-express
+    image: mongo-express:latest
+    restart: always
+    ports:
+      - '8081:8081'
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
+      ME_CONFIG_MONGODB_ADMINPASSWORD: admin123
+      ME_CONFIG_MONGODB_URL: mongodb://admin:admin123@weather-mongodb:27017/
+      ME_CONFIG_BASICAUTH: false
+    depends_on:
+      - weather-mongodb
+    networks:
+      - weather-network
+
+  weather-rabbitmq:
+    container_name: weather-rabbitmq
+    image: rabbitmq:3-management
+    restart: always
+    ports:
+      - '5672:5672'
+      - '15672:15672'
+    environment:
+      RABBITMQ_DEFAULT_USER: rabbitmq
+      RABBITMQ_DEFAULT_PASS: rabbitmq123
+      RABBITMQ_HEARTBEAT: 3600
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: -rabbit heartbeat 3600
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - weather-network
+
+  weather-backend:
+    container_name: weather-backend
+    image: node:20-alpine
+    working_dir: /backend
+    command: sh -c "npm install && npm run start:dev"
+    volumes:
+      - ./backend:/backend
+    depends_on:
+      - weather-mongodb
+      - weather-rabbitmq
+    ports:
+      - '3003:3003'
+    environment:
+      NODE_ENV: development
+      PORT: 3003
+      MONGODB_URI: mongodb://admin:admin123@weather-mongodb:27017/weather-db?authSource=admin
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      JWT_EXPIRES_IN: 7d
+      DEFAULT_USER_EMAIL: admin@weather.com
+      DEFAULT_USER_PASSWORD: admin123
+    networks:
+      - weather-network
+
+  weather-frontend:
+    container_name: weather-frontend
+    image: node:22-alpine
+    working_dir: /frontend
+    command: sh -c "npm install && npm run dev"
+    volumes:
+      - ./frontend:/frontend
+    ports:
+      - '3000:3000'
+    environment:
+      - VITE_API_URL=http://localhost:3003
+    networks:
+      - weather-network
+
+  weather-python-collector:
+    build:
+      context: ./python-collector
+      dockerfile: Dockerfile
+    container_name: weather-python-collector
+    restart: always
+    environment:
+      RABBITMQ_HOST: weather-rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: rabbitmq
+      RABBITMQ_PASS: rabbitmq123
+      OPEN_METEO_LATITUDE: -22.8833
+      OPEN_METEO_LONGITUDE: -43.1036
+      COLLECTION_INTERVAL: 300          # Faz a coleta dos dados a cada 5 minutos
+    depends_on:
+      - weather-rabbitmq
+    networks:
+      - weather-network
+
+  weather-go-worker:
+    build:
+      context: ./go-worker
+      dockerfile: Dockerfile
+    container_name: weather-go-worker
+    restart: always
+    environment:
+      RABBITMQ_HOST: weather-rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: rabbitmq
+      RABBITMQ_PASS: rabbitmq123
+      API_URL: http://weather-backend:3003
+    depends_on:
+      - weather-rabbitmq
+      - weather-backend
+    networks:
+      - weather-network
+
+volumes:
+  mongodb_data:
+  rabbitmq_data:
+
+networks:
+  weather-network:
+    driver: bridge
