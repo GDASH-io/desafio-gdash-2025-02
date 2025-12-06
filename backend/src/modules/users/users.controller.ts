@@ -3,18 +3,18 @@ import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { JwtAuthGuard } from '../auth/jwt.guard';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
 @Controller('api/users')
+@ApiBearerAuth()
 export class UsersController {
   constructor(private usersSvc: UsersService) {}
 
-  // criar usuário (open or admin-only — escolha seu comportamento)
   @Post()
   async create(@Body() dto: CreateUserDto) {
     return this.usersSvc.create(dto);
   }
 
-  // listar usuários (protegido)
   @Get()
   @UseGuards(JwtAuthGuard)
   async list() {
