@@ -5,8 +5,9 @@ import passport from 'passport';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  const frontendOrigin = process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173';
   app.enableCors({
-    origin: 'http://localhost:5173', // TODO: change when containerized
+    origin: frontendOrigin,
     credentials: true,
   });
 

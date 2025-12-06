@@ -1,11 +1,13 @@
 from weather_api import fetch_weather
 import json
 import pika
+import os
 
-RABBITMQ_HOST = "localhost"
-RABBITMQ_USER = "admin"
-RABBITMQ_PASSWORD = "admin"
-QUEUE_NAME = "weather_queue"
+# Read RabbitMQ config from environment, fall back to localhost/admin
+RABBITMQ_HOST = os.environ.get("RABBITMQ_HOST", "localhost")
+RABBITMQ_USER = os.environ.get("RABBITMQ_USER", "admin")
+RABBITMQ_PASSWORD = os.environ.get("RABBITMQ_PASSWORD", "admin")
+QUEUE_NAME = os.environ.get("QUEUE_NAME", "weather_queue")
 
 
 def publish_weather_data():
@@ -51,4 +53,4 @@ def publish_weather_data():
     connection.close()
 
   except Exception as e:
-    print("Error publishing: {e}")
+    print(f"Error publishing: {e}")

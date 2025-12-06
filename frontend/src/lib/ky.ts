@@ -1,8 +1,9 @@
 import ky from 'ky';
 
-// TODO: change when containerizing the backend
+const API_URL = (import.meta.env.VITE_API_URL as string) || 'http://localhost:3333/';
+
 export const api = ky.create({
-  prefixUrl: 'http://localhost:3333/',
+  prefixUrl: API_URL,
   headers: {
     'Content-Type': 'application/json',
   },

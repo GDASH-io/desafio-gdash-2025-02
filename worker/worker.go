@@ -4,19 +4,28 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
-	
+	"os"
+    
 	amqp "github.com/rabbitmq/amqp091-go"
 	"weather-worker/helpers"
 	"weather-worker/validations"
 )
 
-const (
-	rabbitUser = "admin"
-	rabbitPass = "admin"
-	rabbitHost = "localhost"
-	queueName  = "weather_queue"
-	maxRetries  = 3
+var (
+	rabbitUser = getEnvOrDefault("RABBITMQ_USER", "admin")
+	rabbitPass = getEnvOrDefault("RABBITMQ_PASSWORD", "admin")
+	rabbitHost = getEnvOrDefault("RABBITMQ_HOST", "localhost")
+	queueName  = getEnvOrDefault("QUEUE_NAME", "weather_queue")
+	maxRetries = 3
 )
+
+func getEnvOrDefault(key, def string) string {
+	v := os.Getenv(key)
+	if v == "" {
+		return def
+	}
+	return v
+}
 
 type WeatherMessage struct {
 	Temperature     float64 `json:"temperature"`
@@ -152,7 +161,9 @@ func main() {
 
 			data.Condition = helpers.WeatherCodeToText(data.WeatherCode)
 
-			apiURL := "http://localhost:3333/weather/logs"
+			backendHost := getEnvOrDefault("BACKEND_HOST", "localhost")
+			backendPort := getEnvOrDefault("BACKEND_PORT", "3333")
+			apiURL := fmt.Sprintf("http://%s:%s/weather/logs", backendHost, backendPort)
 
 			err = helpers.SendToAPI(apiURL, data)
 			if err != nil {
