@@ -6,8 +6,8 @@ Obtém o JWT para chamar os endpoints protegidos.
 curl -X POST http://localhost:3000/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{
-    "email": "seunovodev@sim.com",
-    "password": "senhafortissima"
+    "email": "admin@sim.com",
+    "password": "admin123"
   }'
 ```
 
