@@ -129,6 +129,10 @@ O sistema envia dados processados ao Ollama para:
 
 ---
 
+VIDEO NO YOUTUBE COM A EXPLICAÇÃO: https://youtu.be/yoHxXXfGncE
+
+---
+
 ## 🧑‍💻 Rodrigo Almeida Barbosa
 
 Projeto desenvolvido para fins de estudo e demonstração de arquitetura baseada em microsserviços.
