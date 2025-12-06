@@ -31,8 +31,11 @@ export class Weather {
 
   @Prop()
   precip_probability_pct: number;
+
+  @Prop({ type: Object })
+  insights: any;
 }
 
 export const WeatherSchema = SchemaFactory.createForClass(Weather);
 WeatherSchema.index({ timestamp: 1 });
-WeatherSchema.index({ location: 1, timestamp: 1 });
+WeatherSchema.index({ location: 1, timestamp: 1 }, { unique: true });

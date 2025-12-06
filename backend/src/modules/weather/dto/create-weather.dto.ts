@@ -1,4 +1,4 @@
-import { IsString, IsNumber, IsISO8601, IsOptional } from 'class-validator';
+import { IsString, IsNumber, IsISO8601, IsOptional, IsObject } from 'class-validator';
 
 export class CreateWeatherDto {
   @IsString() location: string;
@@ -10,4 +10,5 @@ export class CreateWeatherDto {
   @IsNumber() wind_speed_m_s: number;
   @IsOptional() @IsString() condition?: string;
   @IsOptional() @IsNumber() precip_probability_pct?: number;
+  @IsOptional() @IsObject() insights?: any;
 }

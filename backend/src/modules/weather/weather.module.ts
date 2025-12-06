@@ -5,16 +5,18 @@ import { Weather, WeatherSchema } from './schemas/weather.schema';
 import { WeatherService } from './weather.service';
 import { WeatherController } from './weather.controller';
 import { WorkerSecretGuard } from '../../common/guards/worker-secret.guard';
+import { HttpModule } from '@nestjs/axios';
 
 @Module({
   imports: [
-    ConfigModule, // WorkerSecretGuard depende de ConfigService
+    ConfigModule,
     MongooseModule.forFeature([{ name: Weather.name, schema: WeatherSchema }]),
+    HttpModule
   ],
   controllers: [WeatherController],
   providers: [
     WeatherService,
-    WorkerSecretGuard, // registrar o guard para permitir injeção do ConfigService
+    WorkerSecretGuard,
   ],
   exports: [WeatherService],
 })
