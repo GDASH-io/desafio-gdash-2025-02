@@ -1,0 +1,282 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 222.2 47.4% 11.2%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 222.2 84% 4.9%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html, body {
+    max-width: 100%;
+  }
+  #root {
+    max-width: 100%;
+  }
+}
+
+/* Media queries para responsividade dos gráficos */
+@layer utilities {
+  /* Ajustes para telas muito pequenas (até 320px) */
+  @media (max-width: 320px) {
+    .recharts-wrapper {
+      font-size: 10px !important;
+    }
+    .recharts-cartesian-axis-tick-value {
+      font-size: 9px !important;
+    }
+    .recharts-legend-wrapper {
+      font-size: 9px !important;
+    }
+    .recharts-tooltip {
+      font-size: 10px !important;
+    }
+  }
+
+  /* Ajustes para mobile (até 640px) */
+  @media (max-width: 640px) {
+    .recharts-wrapper {
+      font-size: 11px !important;
+    }
+    .recharts-cartesian-axis-tick-value {
+      font-size: 10px !important;
+    }
+    .recharts-legend-wrapper {
+      font-size: 10px !important;
+      padding: 4px !important;
+    }
+    .recharts-tooltip {
+      font-size: 11px !important;
+      padding: 6px !important;
+    }
+    .recharts-cartesian-axis {
+      font-size: 10px !important;
+    }
+    /* Garante que os gráficos não ultrapassem a largura */
+    .recharts-responsive-container {
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: auto;
+    }
+    /* Ajusta margens para mobile */
+    .recharts-surface {
+      overflow: visible;
+    }
+  }
+
+  /* Ajustes para tablets (641px até 1024px) */
+  @media (min-width: 641px) and (max-width: 1024px) {
+    .recharts-wrapper {
+      font-size: 12px !important;
+    }
+    .recharts-cartesian-axis-tick-value {
+      font-size: 11px !important;
+    }
+    .recharts-legend-wrapper {
+      font-size: 11px !important;
+    }
+    .recharts-tooltip {
+      font-size: 12px !important;
+    }
+  }
+
+  /* Ajustes para telas grandes (acima de 1024px) */
+  @media (min-width: 1025px) {
+    .recharts-wrapper {
+      font-size: 13px !important;
+    }
+    .recharts-cartesian-axis-tick-value {
+      font-size: 12px !important;
+    }
+    .recharts-legend-wrapper {
+      font-size: 12px !important;
+    }
+    .recharts-tooltip {
+      font-size: 13px !important;
+    }
+  }
+
+  /* Garante que tooltips sejam visíveis em todas as resoluções */
+  .recharts-tooltip-wrapper {
+    z-index: 1000 !important;
+  }
+
+  /* Ajusta legendas para mobile */
+  @media (max-width: 640px) {
+    .recharts-legend-item {
+      margin-right: 8px !important;
+      margin-bottom: 4px !important;
+    }
+    .recharts-legend-item-text {
+      margin-left: 4px !important;
+    }
+  }
+
+  /* Previne overflow horizontal */
+  .recharts-responsive-container {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Ajusta espaçamento do eixo Y em mobile */
+  @media (max-width: 640px) {
+    .recharts-cartesian-axis.yAxis {
+      width: 35px !important;
+    }
+  }
+
+  /* Ajusta altura mínima dos gráficos */
+  @media (max-width: 640px) {
+    .chart-container {
+      min-height: 250px;
+    }
+  }
+
+  @media (min-width: 641px) and (max-width: 1024px) {
+    .chart-container {
+      min-height: 280px;
+    }
+  }
+
+  @media (min-width: 1025px) {
+    .chart-container {
+      min-height: 300px;
+    }
+  }
+}
+
+/* Estilos customizados para select - remove hover effect da seta */
+.select-custom-arrow {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23334155' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  padding-right: 2.5rem;
+}
+
+.select-custom-arrow::-ms-expand {
+  display: none;
+}
+
+.select-custom-arrow:hover {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23334155' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+}
+
+.select-custom-arrow:focus {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23334155' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+}
+
+/* Animações de transição entre páginas */
+@keyframes pageFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-transition {
+  width: 100%;
+  animation: pageFadeIn 0.3s ease-out;
+}
+
+/* Animações de mensagem de boas-vindas */
+@keyframes welcomeFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes welcomeFadeOut {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+
+.welcome-message-enter {
+  animation: welcomeFadeIn 0.5s ease-out forwards;
+}
+
+.welcome-message-exit {
+  animation: welcomeFadeOut 0.5s ease-out forwards;
+}
+
+/* Animação de fade-in para o dashboard */
+@keyframes dashboardFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dashboard-fade-in {
+  animation: dashboardFadeIn 0.5s ease-out forwards;
+}

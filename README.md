@@ -1,371 +1,744 @@
-# Desafio para o processo seletivo GDASH 2025/02
+# Painel Meteorológico - Aplicação Full Stack
 
-Repositório destinado aos interessados em participar do processo seletivo GDASH 2025/02.
+Uma aplicação full-stack completa que coleta dados meteorológicos, processa através de um sistema de filas, armazena no MongoDB e exibe em um dashboard React moderno com insights alimentados por IA e previsões futuras.
 
-## Sobre o GDASH
+## 🎥 Vídeo Demonstrativo
 
-No ramo da produção de energia fotovoltaica, há a modalidade de produção compartilhada. Nessa modalidade, diferentes pessoas investem na construção de uma mesma usina fotovoltaica e dividem o retorno finaceiro referente à energia gerada pela usina.
+Assista ao vídeo demonstrativo da aplicação: [https://youtu.be/QQtlQ7t_f1k](https://youtu.be/QQtlQ7t_f1k)
 
-Acreditamos que as energias renováveis terão um lugar dominante em nossa economia pelo resto de nossas vidas. Trabalhamos no sentido de ampliar o impacto positivo que as energias renováveis podem ter no meio ambiente e nas nossas vidas. O sucesso da GDASH é resultado de nossa equipe apaixonada, juntamente com nosso compromisso de oferecer a melhor solução.
+## 🏗️ Arquitetura
 
-Sabemos que negócios enfrentam desafios únicos e por isso oferecemos soluções turnkey, customizadas, economicamente viáveis e seguras.
+A aplicação consiste em 5 serviços principais:
 
-Somos uma startup em estágio de crescimento e você trabalhará diretamente com os fundadores, ajudando a definir a visão, o produto e a experiência do usuário.
+1. **Serviço Python** - Coleta dados meteorológicos da API Open-Meteo (incluindo previsões diárias) e publica no RabbitMQ
+2. **Worker Go** - Consome mensagens do RabbitMQ e encaminha para a API NestJS
+3. **API NestJS** - API backend com MongoDB, autenticação, endpoints meteorológicos e geração de insights
+4. **Frontend React** - Dashboard moderno com Vite, Tailwind CSS e shadcn/ui
+5. **Infraestrutura** - Containers MongoDB e RabbitMQ
 
-<p align="left">
-  <a href="https://www.linkedin.com/company/gdash/">
-    <img src="https://img.shields.io/badge/LinkedIn-%230077B5.svg?&style=flat-square&logo=linkedin&logoColor=white" alt="LinkedIn Button">
-  </a>
-  <a href="https://gdash.io/">
-    <img src="https://img.shields.io/badge/-Website-red" alt="GDASH Website Button">
-  </a>
-</p>
+## 🚀 Início Rápido
 
-## Sobre a vaga
+### Pré-requisitos
 
-Já pensou em potencializar o setor que mais cresce na galáxia e trabalhar com uma solução que utiliza tecnologia web de ponta, altamente distribuída com foco em performance e disponibilidade? 👀
+- Docker e Docker Compose instalados
+- Git
 
-Os desenvolvedores GDASH são responsáveis por criar e manter aplicações para clientes internos e externos, prover soluções escaláveis, resilientes e altamente disponíveis que sustentem picos de acesso além de atuar como referência técnica e tutores de outros desenvolvedores.
+### Executando com Docker Compose
 
-Procuramos por pessoas dinâmicas e que queiram estar aprendendo sempre. Nossa equipe é jovem, motivada e estamos sempre em busca de soluções criativas para alcançar os resultados que nossos clientes esperam. Se você tem esse perfil, é autoconfiante, autodidata e tem facilidade para lidar com desafios diários, essa vaga é para você!
+1. Clone o repositório:
+```bash
+git clone <repository-url>
+cd "Renan Orozco"
+```
 
-# 🚀 O Desafio
+2. Configure as variáveis de ambiente (opcional - valores padrão funcionam para desenvolvimento):
+```bash
+# O arquivo .env já existe com valores padrão
+# Se quiser personalizar, edite o arquivo .env na raiz do projeto
 
-## 🧭 Visão geral
-O objetivo deste desafio é desenvolver uma aplicação **full-stack** moderna que integre múltiplas linguagens e serviços, com foco em **integração entre sistemas, dados reais e uso de IA**.
+# As variáveis mais importantes para alterar em produção são:
+# - JWT_SECRET: Use uma chave forte e aleatória
+# - MONGO_ROOT_PASSWORD: Senha do MongoDB
+# - RABBITMQ_PASS: Senha do RabbitMQ
+# - DEFAULT_USER_PASSWORD: Senha do usuário padrão
+```
 
-Você deverá construir um sistema que:
+**⚠️ IMPORTANTE**: O arquivo `.env` já contém valores padrão que funcionam para desenvolvimento. Para produção, **altere todas as senhas e o JWT_SECRET**!
 
-1. **Coleta dados climáticos** (via **Open-Meteo** ou **OpenWeather**) da sua **cidade/localização**;  
-2. **Envia esses dados periodicamente** para uma **fila** (Message Broker, como RabbitMQ ou até Redis), processada por um **worker em Go**;  
-3. **Armazena os dados** em uma **API NestJS** com **MongoDB**;  
-4. **Exibe um Dashboard** no frontend (React + Vite + Tailwind + shadcn/ui) com os dados coletados;  
-5. Gera **insights baseados em IA** a partir das informações climáticas — podendo ser gerados automaticamente, sob demanda, ou de qualquer outra forma que você julgar adequada;  
-6. Inclui:
-   - **CRUD de usuários** (com autenticação e usuário padrão);
-   - **Página opcional** de integração com uma **API pública paginada** (ex.: PokéAPI, Star Wars API, etc.);
-   - **Exportação de dados** em **CSV/XLSX**;  
-7. Toda a solução deve rodar via **Docker Compose**.
+3. Inicie todos os serviços:
+```bash
+docker-compose up -d
+```
 
-> ⚙️ **Observação importante:**  
-> Os nomes de **endpoints, coleções, entidades, variáveis, bibliotecas e estruturas** usados neste documento são **apenas exemplos ilustrativos**.  
-> Você pode (e deve) adotar as convenções e estruturas que considerar mais adequadas, desde que a **funcionalidade final** seja mantida.
+4. Aguarde todos os serviços ficarem prontos (pode levar alguns minutos na primeira execução)
+
+5. Acesse a aplicação:
+- **Frontend**: http://localhost:5173 (ou porta configurada em `FRONTEND_PORT`)
+- **API**: http://localhost:3000/api (ou porta configurada em `API_PORT`)
+- **Gerenciamento RabbitMQ**: http://localhost:15672 (usuário/senha configurados em `RABBITMQ_USER`/`RABBITMQ_PASS`)
+- **MongoDB**: localhost:27017 (ou porta configurada em `MONGO_PORT`)
+
+### Credenciais Padrão
+
+- **E-mail**: admin@example.com
+- **Senha**: 123456
+
+## 📦 Detalhes dos Serviços
+
+### Coletor Meteorológico Python
+
+**Localização**: `weather-collector/`
+
+Coleta dados meteorológicos da API Open-Meteo a cada minuto (configurável) e publica na fila RabbitMQ. Coleta tanto dados atuais quanto previsões horárias (24h) e previsões diárias (7 dias).
+
+**⚠️ Importante sobre dados históricos:**
+- A API Open-Meteo fornece apenas dados **atuais** e **previsões futuras**
+- **Não é possível** recuperar dados históricos de horas/dias anteriores se o sistema não estava coletando no momento
+- Os dados históricos disponíveis são **apenas os que foram coletados** desde que o sistema está rodando
+- Para ter um histórico completo, o sistema precisa estar rodando continuamente
+
+**Variáveis de Ambiente**:
+- `RABBITMQ_URL`: URL de conexão do RabbitMQ (padrão: amqp://admin:admin123@rabbitmq:5672)
+- `WEATHER_API_URL`: URL da API Open-Meteo (padrão: https://api.open-meteo.com/v1/forecast)
+- `API_URL`: URL da API NestJS para buscar usuários com localização
+- `COLLECTION_INTERVAL`: Intervalo de coleta em segundos (padrão: 60 = 1 minuto)
+
+**Executando manualmente**:
+```bash
+cd weather-collector
+pip install -r requirements.txt
+python main.py
+```
+
+### Worker Go
+
+**Localização**: `go-worker/`
+
+Consome dados meteorológicos do RabbitMQ, valida e envia para a API NestJS. Processa tanto dados atuais quanto previsões futuras.
+
+**Variáveis de Ambiente**:
+- `RABBITMQ_URL`: URL de conexão do RabbitMQ
+- `API_URL`: Endpoint da API NestJS para logs meteorológicos
+- `QUEUE_NAME`: Nome da fila RabbitMQ (padrão: weather_data)
+
+**Executando manualmente**:
+```bash
+cd go-worker
+go mod download
+go run main.go
+```
+
+### API NestJS
+
+**Localização**: `backend/`
+
+API RESTful com as seguintes funcionalidades:
+- Armazenamento e recuperação de dados meteorológicos
+- Gerenciamento de usuários (CRUD)
+- Autenticação JWT
+- Insights meteorológicos alimentados por IA
+- Previsões futuras (análise de dados dos próximos 7 dias)
+- Exportação CSV/XLSX com filtro de período
+- Integração opcional com API Pokemon
+
+**Endpoints**:
+
+#### Meteorologia
+- `POST /api/weather/logs` - Criar log meteorológico (usado pelo worker Go)
+- `GET /api/weather/logs` - Listar logs meteorológicos (paginado, com filtros opcionais)
+- `GET /api/weather/logs/latest` - Obter dados meteorológicos mais recentes
+- `GET /api/weather/logs/:id` - Obter log meteorológico específico
+- `GET /api/weather/insights` - Obter insights gerados por IA (inclui alertas e previsões futuras)
+- `GET /api/weather/export/csv?dateStart=YYYY-MM-DD&dateEnd=YYYY-MM-DD` - Exportar dados meteorológicos como CSV (com filtro de período opcional)
+- `GET /api/weather/export/xlsx?dateStart=YYYY-MM-DD&dateEnd=YYYY-MM-DD` - Exportar dados meteorológicos como XLSX (com filtro de período opcional)
+- `DELETE /api/weather/logs/:id` - Excluir log meteorológico
+
+#### Autenticação
+- `POST /api/auth/login` - Fazer login e obter token JWT
+
+#### Usuários
+- `GET /api/users` - Listar todos os usuários
+- `POST /api/users` - Criar novo usuário
+- `GET /api/users/:id` - Obter usuário por ID
+- `PATCH /api/users/:id` - Atualizar usuário
+- `DELETE /api/users/:id` - Excluir usuário
+- `GET /api/users/with-locations` - Listar usuários com localização (usado pelo coletor Python)
+- `GET /api/users/profile/me` - Obter perfil do usuário autenticado
+
+#### Localização (Países, Estados e Cidades)
+- `GET /api/users/countries` - Listar todos os países do mundo
+- `GET /api/users/states/:countryCode` - Listar estados/províncias de um país
+- `GET /api/users/cities/:countryCode/:stateCode` - Listar cidades de um estado
+
+#### Pokemon (Opcional)
+- `GET /api/pokemon` - Listar Pokémon (paginado)
+- `GET /api/pokemon/:id` - Obter detalhes do Pokémon
+
+**Variáveis de Ambiente**:
+- `MONGODB_URI`: String de conexão do MongoDB (construída automaticamente a partir de MONGO_ROOT_USERNAME, MONGO_ROOT_PASSWORD, etc.)
+- `JWT_SECRET`: Chave secreta para tokens JWT
+- `PORT` ou `API_PORT`: Porta da API (padrão: 3000)
+- `NODE_ENV`: Ambiente de execução (development/production)
+- `DEFAULT_USER_EMAIL`: E-mail do administrador padrão
+- `DEFAULT_USER_PASSWORD`: Senha do administrador padrão
+- `COUNTRY_STATE_CITY_API_KEY`: (Opcional) API key da CountryStateCity API para buscar países, estados e cidades do mundo todo. [Obter API key gratuita](https://countrystatecity.in/). Se não fornecida, o sistema usa uma lista limitada de países principais. Para o Brasil, sempre usa a API do IBGE (gratuita).
+- `CORS_ORIGINS`: Origens permitidas para CORS (separadas por vírgula)
+
+**Executando manualmente**:
+```bash
+cd backend
+npm install
+npm run start:dev
+```
+
+### Frontend React
+
+**Localização**: `frontend/`
+
+Aplicação React moderna com:
+- Dashboard meteorológico com dados em tempo real
+- Visualização de insights de IA
+- Alertas meteorológicos em tempo real
+- Previsões futuras (próximos 7 dias)
+- Gráficos interativos com filtros de intervalo e período
+- Interface de gerenciamento de usuários
+- Explorador de Pokemon com busca em tempo real
+- Funcionalidade de exportação CSV/XLSX com seleção de período
+
+**Páginas**:
+- `/` - Dashboard com dados meteorológicos, insights, alertas e previsões futuras
+- `/users` - Gerenciamento de usuários (CRUD)
+- `/pokemon` - Explorador de Pokemon com paginação e busca
+
+**Funcionalidades do Dashboard**:
+- **Cards de Dados Atuais**: Temperatura, Umidade, Velocidade do Vento, Precipitação
+- **Painel de Insights**: Estatísticas, tendências, índice de conforto, classificação
+- **Alertas**: Alertas automáticos de condições extremas (temperatura, umidade, precipitação, vento)
+- **Previsões Futuras**: Previsões para os próximos 7 dias (chuva forte, muito sol, calor/frio extremo)
+- **Gráficos Interativos**:
+  - Gráfico de Temperatura e Umidade (linha)
+  - Gráfico de Velocidade do Vento (barras)
+  - Filtros de intervalo: 1min, 5min, 30min, 1h
+  - Filtros de período: Seleção de data inicial e final
+  - Limite automático: 15 pontos no mobile, 30 no desktop (quando não há filtro de período)
+- **Exportação**: Modal de confirmação com seleção de período para exportar CSV/XLSX
+
+**Funcionalidades do Explorador de Pokemon**:
+- Listagem paginada de Pokémon
+- Busca em tempo real por nome
+- Visualização detalhada de cada Pokémon
+- Layout responsivo (modal no mobile, sidebar no desktop)
+
+**Variáveis de Ambiente**:
+- `VITE_API_URL`: URL da API backend (padrão: http://localhost:3000/api)
+
+**Executando manualmente**:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+## 🔄 Fluxo de Dados
+
+1. **Serviço Python** → Coleta dados meteorológicos da API Open-Meteo (atuais + previsões)
+2. **Serviço Python** → Publica dados na fila RabbitMQ (`weather_data`)
+3. **Worker Go** → Consome mensagens do RabbitMQ
+4. **Worker Go** → Valida e encaminha dados para a API NestJS
+5. **API NestJS** → Armazena dados no MongoDB (incluindo previsões diárias)
+6. **Frontend React** → Busca dados da API NestJS e exibe
+7. **Sistema de Insights** → Analisa dados e gera alertas e previsões futuras
+
+## 🤖 Insights de IA
+
+O sistema gera insights alimentados por IA a partir de dados meteorológicos incluindo:
+
+### Análise Estatística
+- Temperatura média, mínima e máxima
+- Umidade média
+- Velocidade do vento média
+- Número de pontos de dados analisados
+
+### Tendências
+- Tendência de temperatura (subindo/descendo/estável)
+- Variação de temperatura entre períodos recentes e antigos
+
+### Índice de Conforto
+- Cálculo baseado em temperatura, umidade e velocidade do vento
+- Escala de 0-100
+- Níveis: Muito Confortável, Confortável, Moderado, Desconfortável, Muito Desconfortável
+
+### Classificação do Clima
+- Classificação automática: Frio, Quente, Agradável, Chuvoso, Moderado
+
+### Alertas Automatizados
+- **Temperatura Alta**: > 30°C (Aviso) ou > 35°C (Alerta)
+- **Temperatura Baixa**: < 10°C (Aviso) ou < 5°C (Alerta)
+- **Alta Umidade**: > 80%
+- **Precipitação**: > 5mm
+- **Vento Forte**: > 30 km/h
+
+### Previsões Futuras
+- **Chuva Forte**: Detecta chuva forte esperada nos próximos 7 dias
+- **Muito Sol**: Identifica dias com muito sol e temperatura alta
+- **Calor Extremo**: Alerta para temperaturas máximas > 35°C
+- **Frio Intenso**: Alerta para temperaturas mínimas < 5°C
+- Formato das previsões: "no dia DD/MM, dia-da-semana"
+
+### Resumos em Linguagem Natural
+- Resumo do clima dos últimos 7 dias (limitado)
+- Condições atuais
+- Classificação geral
+
+Os insights são gerados usando o endpoint `/api/weather/insights` e podem ser acionados:
+- Automaticamente quando novos dados chegam
+- Sob demanda via frontend
+- Com limites personalizados para pontos de dados analisados
+
+## 📊 Funcionalidades
+
+### Dashboard Meteorológico
+
+#### Visualização de Dados
+- Exibição de dados meteorológicos em tempo real
+- Cards de temperatura, umidade, velocidade do vento e precipitação
+- Atualização automática a cada minuto
+
+#### Gráficos Interativos
+- **Gráfico de Temperatura e Umidade**: Gráfico de linha com duas séries
+- **Gráfico de Velocidade do Vento**: Gráfico de barras
+- **Filtros de Intervalo**: 1min, 5min, 30min, 1h
+- **Filtros de Período**: Seleção de data inicial e final para visualizar períodos específicos
+- **Limite Inteligente**: 
+  - Mobile: máximo 15 pontos
+  - Desktop: máximo 30 pontos
+  - Quando há filtro de período: mostra todos os pontos do período selecionado
+- **Responsivo**: Adaptação automática para mobile e desktop
+
+#### Painel de Insights
+- Estatísticas detalhadas (médias, mín/máx)
+- Tendências de temperatura
+- Índice de conforto
+- Classificação do clima
+- **Alertas**: Exibidos em laranja, lado a lado com Previsões Futuras no desktop
+- **Previsões Futuras**: Exibidas em azul, com formato "no dia DD/MM, dia-da-semana"
+
+#### Exportação de Dados
+- **Modal de Confirmação**: Abre ao clicar em Exportar CSV/XLSX
+- **Seleção de Período**: Campos opcionais de data inicial e final
+- **Exportação Filtrada**: Exporta apenas os registros do período selecionado
+- **Formatos**: CSV e XLSX
+
+### Gerenciamento de Usuários
+- Operações CRUD completas
+- Autenticação baseada em JWT
+- Criação de usuário administrador padrão na inicialização
+- Ativação/desativação de usuários
+- Seleção de localização (país, estado, cidade)
+- Integração com API CountryStateCity (quando API key fornecida)
+
+### Explorador de Pokemon (Opcional)
+- Navegar por Pokémon com paginação (20 por página)
+- **Busca em Tempo Real**: Filtra Pokémon por nome conforme você digita
+- Visualizar informações detalhadas do Pokémon
+- Exibição de tipos, habilidades e estatísticas
+- Layout responsivo: modal no mobile, sidebar no desktop
+
+## 🐳 Serviços Docker
+
+O `docker-compose.yml` define os seguintes serviços:
+
+- **mongodb**: Banco de dados MongoDB 7
+- **rabbitmq**: RabbitMQ com interface de gerenciamento
+- **api**: API backend NestJS
+- **weather-collector**: Coletor de dados meteorológicos Python
+- **go-worker**: Worker Go para RabbitMQ
+- **frontend**: Aplicação frontend React
+
+Todos os serviços estão interconectados via redes Docker e configurados com dependências apropriadas. Todas as variáveis sensíveis são lidas do arquivo `.env`.
+
+## 🔧 Desenvolvimento
+
+### Desenvolvimento Backend
+
+```bash
+cd backend
+npm install
+npm run start:dev  # Modo watch
+npm run build      # Build de produção
+npm run lint       # Verificar código
+```
+
+### Desenvolvimento Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev        # Servidor de desenvolvimento
+npm run build      # Build de produção
+npm run lint       # Verificar código
+```
+
+### Desenvolvimento Worker Go
+
+```bash
+cd go-worker
+go mod download
+go run main.go
+```
+
+### Desenvolvimento Serviço Python
+
+```bash
+cd weather-collector
+pip install -r requirements.txt
+python main.py
+```
+
+## 📝 Variáveis de Ambiente
+
+O projeto já inclui um arquivo `.env` com valores padrão que funcionam para desenvolvimento. Todas as variáveis sensíveis foram movidas para este arquivo.
+
+### Arquivo .env
+
+O arquivo `.env` contém todas as configurações necessárias:
+
+- **MongoDB**: Credenciais e configurações do banco de dados
+- **RabbitMQ**: Credenciais e portas do message broker
+- **API NestJS**: JWT Secret, porta, usuário padrão, CORS
+- **Weather Collector**: URL da API e intervalo de coleta
+- **Frontend**: Porta e URL da API
+
+### Valores Padrão (Desenvolvimento)
+
+O arquivo `.env` já está configurado com valores padrão que permitem executar o sistema imediatamente:
+
+```bash
+# MongoDB
+MONGO_ROOT_USERNAME=admin
+MONGO_ROOT_PASSWORD=admin123
+MONGO_DATABASE=weather_db
+MONGO_PORT=27017
+
+# RabbitMQ
+RABBITMQ_USER=admin
+RABBITMQ_PASS=admin123
+RABBITMQ_PORT=5672
+RABBITMQ_MANAGEMENT_PORT=15672
+
+# API NestJS
+JWT_SECRET=your-super-secret-jwt-key-change-in-production-please-use-a-strong-random-key
+API_PORT=3000
+NODE_ENV=development
+DEFAULT_USER_EMAIL=admin@example.com
+DEFAULT_USER_PASSWORD=123456
+COUNTRY_STATE_CITY_API_KEY=QVVQOFg0T3NheE5zVjZ4angzcUkzYkNWcVB5VFhLSkRoZWs5WEJsWA==
+CORS_ORIGINS=http://localhost:5173,http://localhost:3000
+
+# Weather Collector
+WEATHER_API_URL=https://api.open-meteo.com/v1/forecast
+COLLECTION_INTERVAL=60
+
+# Frontend
+FRONTEND_PORT=5173
+VITE_API_URL=http://localhost:3000/api
+```
+
+### ⚠️ IMPORTANTE para Produção
+
+**Antes de usar em produção, altere obrigatoriamente:**
+
+1. `JWT_SECRET`: Gere uma chave forte e aleatória (mínimo 32 caracteres)
+2. `MONGO_ROOT_PASSWORD`: Use uma senha forte
+3. `RABBITMQ_PASS`: Use uma senha forte
+4. `DEFAULT_USER_PASSWORD`: Altere a senha do usuário padrão
+
+### Personalizando Configurações
+
+Se quiser alterar as configurações, edite o arquivo `.env` na raiz do projeto. O `docker-compose.yml` lê automaticamente essas variáveis.
+
+**Exemplo de geração de JWT_SECRET seguro:**
+```bash
+# Linux/Mac
+openssl rand -base64 32
+
+# Windows PowerShell
+[Convert]::ToBase64String((1..32 | ForEach-Object { Get-Random -Maximum 256 }))
+```
+
+## 🧪 Testes
+
+### Testes de Endpoints da API
+
+Use ferramentas como Postman, cURL ou a aplicação frontend para testar endpoints.
+
+Exemplo de login:
+```bash
+curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@example.com","password":"123456"}'
+```
+
+Exemplo de obtenção de logs meteorológicos (requer autenticação):
+```bash
+curl -X GET http://localhost:3000/api/weather/logs \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+Exemplo de exportação CSV com filtro de período:
+```bash
+curl -X GET "http://localhost:3000/api/weather/export/csv?dateStart=2025-12-01&dateEnd=2025-12-07" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -o weather-logs.csv
+```
+
+## 📦 Tecnologias Utilizadas
+
+### Backend
+- **NestJS** - Framework Node.js progressivo
+- **MongoDB** - Banco de dados NoSQL
+- **Mongoose** - Modelagem de objetos MongoDB
+- **JWT** - Autenticação
+- **ExcelJS** - Geração de arquivos Excel
+- **TypeScript** - JavaScript com tipagem
+- **Axios** - Cliente HTTP
+
+### Frontend
+- **React** - Biblioteca UI
+- **Vite** - Ferramenta de build
+- **TypeScript** - JavaScript com tipagem
+- **Tailwind CSS** - CSS utilitário
+- **shadcn/ui** - Componentes UI
+- **Recharts** - Biblioteca de gráficos
+- **React Router** - Roteamento
+- **Lucide React** - Ícones
+
+### Coleta e Processamento de Dados
+- **Python 3.11** - Coleta de dados meteorológicos
+- **Go 1.21** - Worker RabbitMQ
+- **RabbitMQ** - Fila de mensagens
+- **API Open-Meteo** - Fonte de dados meteorológicos (atuais e previsões)
+
+### Infraestrutura
+- **Docker** - Containerização
+- **Docker Compose** - Orquestração multi-container
+
+## 🐛 Solução de Problemas
+
+### Serviços não estão iniciando
+- Verifique os logs do Docker: `docker-compose logs [service-name]`
+- Certifique-se de que as portas não estão em uso
+- Verifique se o Docker tem recursos suficientes alocados
+
+### Problemas de conexão com o banco de dados
+- Aguarde o MongoDB ficar totalmente pronto (pode levar 30-60 segundos)
+- Verifique as credenciais do MongoDB no arquivo `.env`
+- Verifique a conectividade de rede entre serviços
+
+### Frontend não está conectando à API
+- Certifique-se de que a API está rodando e acessível
+- Verifique a variável de ambiente `VITE_API_URL` no arquivo `.env`
+- Verifique as configurações de CORS no NestJS (variável `CORS_ORIGINS`)
+
+### Dados meteorológicos não estão aparecendo
+- Verifique os logs do coletor Python: `docker-compose logs weather-collector`
+- Verifique se o RabbitMQ está rodando: `docker-compose logs rabbitmq`
+- Verifique os logs do worker Go: `docker-compose logs go-worker`
+- Certifique-se de que a API está recebendo dados: `docker-compose logs api`
+- Verifique se há usuários cadastrados com localização configurada
+
+### Por que não vejo dados de horas/dias anteriores?
+- A API Open-Meteo **não fornece dados históricos** do passado
+- Apenas dados coletados desde que o sistema está rodando estarão disponíveis
+- Se o sistema ficou parado, não haverá dados do período parado
+- **Solução**: Mantenha o sistema rodando continuamente para construir um histórico completo
+
+### Previsões futuras não aparecem
+- Verifique se o coletor Python está coletando previsões diárias (deve estar configurado)
+- Verifique os logs: `docker-compose logs weather-collector`
+- Certifique-se de que os dados estão sendo salvos com o campo `dailyForecast`
+
+### Gráficos não mostram dados
+- Verifique se há dados meteorológicos coletados
+- Tente ajustar os filtros de intervalo (1min, 5min, 30min, 1h)
+- Use o filtro de período para visualizar dados de datas específicas
+- No mobile, o limite é de 15 pontos; no desktop, 30 pontos
+
+### Problemas ao construir imagens Docker (timeout, erro de conexão)
+
+Se você encontrar erros como `TLS handshake timeout` ou `failed to resolve source metadata` ao construir as imagens:
+
+**Solução 1: Pull manual das imagens base**
+```bash
+# Baixe as imagens base manualmente antes de construir
+docker pull node:20-alpine
+docker pull mongo:7
+docker pull rabbitmq:3-management
+docker pull golang:1.21-alpine
+docker pull alpine:latest
+docker pull python:3.11-slim
+
+# Depois tente construir novamente
+docker-compose build
+```
+
+**Solução 2: Verificar conectividade com Docker Hub**
+```bash
+# Teste a conectividade com Docker Hub
+curl -I https://registry-1.docker.io/v2/
+
+# Verifique as configurações de DNS do Docker
+docker info | grep -i dns
+```
+
+**Solução 3: Reconstruir apenas o serviço com problema**
+```bash
+# Se apenas um serviço falhar, reconstrua apenas ele
+docker-compose build frontend  # ou api, go-worker, etc.
+```
+
+**Solução 4: Limpar cache e tentar novamente**
+```bash
+# Limpe o cache de build do Docker e tente novamente
+docker builder prune -f
+docker-compose build --no-cache
+```
+
+**Solução 5: Configurar mirror registry (se disponível)**
+Se você estiver em uma região com acesso limitado ao Docker Hub, configure um mirror registry no arquivo `/etc/docker/daemon.json` (Linux) ou nas configurações do Docker Desktop (Windows/Mac).
+
+**Nota**: Os erros de timeout geralmente são temporários e relacionados à conectividade de rede. Aguarde alguns minutos e tente novamente.
+
+## 🚂 Deploy no Railway
+
+O projeto está configurado para deploy no Railway. Siga estes passos:
+
+### 1. Configuração Inicial
+
+1. **Criar um novo projeto** no Railway
+2. **Adicionar um serviço** e conectar ao repositório Git
+3. **Root Directory**: Deixe vazio ou como `.` (raiz) - os arquivos `railway.json` e `Procfile` já estão configurados
+
+### 2. Variáveis de Ambiente Obrigatórias
+
+Configure as seguintes variáveis de ambiente no Railway:
+
+#### ⚠️ CRÍTICO - MongoDB
+- `MONGODB_URI` ou `MONGO_URI` - **String de conexão do MongoDB**
+  - **Opção 1 (Recomendado)**: MongoDB do Railway
+    - No projeto Railway, clique em **"New"** → **"Database"** → **"Add MongoDB"**
+    - O Railway criará automaticamente `MONGO_URI`
+    - No serviço da API, adicione: `MONGODB_URI` = valor de `MONGO_URI` do MongoDB
+  - **Opção 2**: MongoDB Atlas (Cloud - Gratuito)
+    - Crie conta em [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
+    - Crie um cluster gratuito (M0)
+    - Configure Network Access: Adicione `0.0.0.0/0`
+    - Configure Database Access: Crie usuário com senha
+    - Obtenha connection string: `mongodb+srv://user:pass@cluster.mongodb.net/weather_db`
+    - Adicione como variável `MONGODB_URI` no Railway
+
+#### Outras Variáveis Obrigatórias
+- `JWT_SECRET` - Chave secreta para JWT (gere uma chave forte, mínimo 32 caracteres)
+- `PORT` - Porta da aplicação (Railway define automaticamente via variável `PORT`)
+- `NODE_ENV` - `production`
+
+#### Variáveis Opcionais mas Recomendadas
+- `DEFAULT_USER_EMAIL` - Email do usuário padrão (padrão: `admin@example.com`)
+- `DEFAULT_USER_PASSWORD` - Senha do usuário padrão
+- `CORS_ORIGINS` - Origens permitidas para CORS (ex: `https://your-frontend.railway.app`)
+
+### 3. Deploy Automático
+
+O Railway detectará automaticamente a configuração:
+- **Build**: `cd backend && npm install && npm run build` (via `railway.json`)
+- **Start**: `cd backend && npm run start:prod` (via `Procfile` ou `railway.json`)
+
+### 4. Verificação
+
+Após o deploy, verifique:
+1. **Health Check**: `https://your-app.railway.app/api/health`
+2. **API Endpoint**: `https://your-app.railway.app/api`
+3. **Logs**: Verifique os logs no Railway para erros
+
+### 5. Troubleshooting Railway
+
+**Erro: `getaddrinfo ENOTFOUND mongodb` ou `Unable to connect to the database`** ⚠️
+- **Causa**: A variável `MONGODB_URI` não está configurada no Railway
+- **Solução**: Configure o MongoDB conforme seção 2 acima
+- **Verificação**: Nos logs, deve aparecer `MONGODB_URI: definida` (não "não definida")
+
+**Erro: `MongoServerError: Authentication failed`** 🔐
+- **Causa**: Connection string configurada, mas usuário/senha incorretos
+- **Soluções**:
+  1. Verifique se a connection string está completa e correta
+  2. Se a senha tem caracteres especiais (`@`, `#`, `%`), faça URL encoding:
+     - `@` → `%40`, `#` → `%23`, `%` → `%25`
+  3. Recrie o MongoDB no Railway ou use MongoDB Atlas
+
+**Erro: "Railpack could not determine how to build the app"**
+- **Solução**: Verifique se o Root Directory está como `.` (raiz) ou `backend`
+- O Nixpacks detectará automaticamente o Node.js pelo `package.json`
+
+**Erro: "Cannot find module '/app/dist/main.js'"**
+- **Solução**: O build deve executar `npm install` (instala devDependencies como @nestjs/cli)
+- O start command usa `npm run start:prod` que executa `prestart:prod` fazendo build automaticamente
+
+### 6. Deploy do Frontend (Opcional)
+
+**Opção 1: Railway**
+1. Crie um novo serviço no Railway
+2. Configure Root Directory como: `frontend`
+3. Build Command: `npm install && npm run build`
+4. Start Command: `npm run preview` (ou configure um servidor estático)
+
+**Opção 2: Outras Plataformas**
+- Use Vercel, Netlify, ou Cloudflare Pages para o frontend
+- Configure `VITE_API_URL` apontando para a API no Railway
+
+### Arquivos de Configuração
+
+O projeto inclui os seguintes arquivos para deploy no Railway:
+- ✅ `package.json` (raiz) - Scripts de build e start
+- ✅ `railway.json` - Configuração do Railway
+- ✅ `Procfile` - Comando de start para o Railway
+- ✅ `backend/nixpacks.toml` - Configuração alternativa de build (Nixpacks)
+
+## 📄 Licença
+
+Este projeto foi criado para fins educacionais/demonstrativos.
+
+## 👤 Autor
+
+Renan Orozco
 
 ---
 
-## 🧩 Stack obrigatória
-
-- **Frontend:** React + Vite + Tailwind + [shadcn/ui](https://ui.shadcn.com)  
-- **Backend (API):** NestJS (TypeScript)  
-- **Banco de dados:** MongoDB (Atlas ou container)  
-- **Fila:** Go + Message Broker (`RabbitMQ`, `Redis`, etc.)  
-- **Coleta de dados:** Python (`requests`, `httpx`, `pandas`, etc.)  
-- **APIs externas:**
-  - Clima (obrigatória): [Open-Meteo](https://open-meteo.com/) ou [OpenWeather](https://openweathermap.org/)
-  - Opcional: qualquer API pública com **paginação**, por exemplo:
-    - [PokéAPI](https://pokeapi.co/)
-    - [SWAPI (Star Wars API)](https://swapi.dev/)
-- **Infra:** Docker / Docker Compose  
-- **Linguagem base:** **TypeScript obrigatório** (frontend e backend)
-
----
-
-## ⚙️ Escopo funcional
-
-### 1️⃣ Coleta de dados (Python → Fila)
-
-O serviço em **Python** será responsável por:
-
-- Buscar periodicamente (ex.: a cada 1 hora) dados da **previsão do tempo** da sua cidade/localização;  
-- Extrair informações relevantes, como (exemplos):
-  - Temperatura
-  - Umidade
-  - Velocidade do vento
-  - Condição do céu
-  - Probabilidade de chuva  
-- Enviar os dados normalizados para uma **fila** em formato **JSON**.
-
-> 🔹 Estrutura do JSON, nomes de campos e cron/intervalo são **livres** — podem ser adaptados conforme sua arquitetura.
-
-O Python é o **produtor dos dados meteorológicos**. A camada de IA pode ser implementada em Python, no NestJS ou em outro serviço, desde que integrada.
-
----
-
-### 2️⃣ Fila (Go + Message Broker)
-
-Implemente um **worker em Go**, responsável por:
-
-- Consumir mensagens da fila;  
-- Validar e transformar os dados, se necessário;  
-- Enviar os registros para a **API NestJS** (por exemplo, um endpoint como `POST /api/weather/logs`);  
-- Confirmar as mensagens com **ack/nack**, implementar **retry básico**;  
-- Registrar logs das operações principais.
-
-> 📘 **Observação:**  
-> O nome do endpoint, o body do JSON e a estrutura de erro são **apenas exemplos** neste README.  
-> Você pode definir o contrato de comunicação da forma que achar melhor, desde que o fluxo Python → Message Broker → Go → NestJS funcione corretamente.
-
-Bibliotecas sugeridas (não obrigatórias):
-
-- `github.com/rabbitmq/amqp091-go`  
-- `encoding/json`  
-- `net/http`  
-
----
-
-### 3️⃣ API (NestJS + MongoDB)
-
-A API em **NestJS** será o núcleo do sistema, responsável por:
-
-- Receber e armazenar os dados de clima;  
-- Expor endpoints para consumo pelo frontend;  
-- Orquestrar ou acionar a camada de IA;  
-- Gerenciar usuários.
-
-#### a) Dados de clima
-
-Responsabilidades sugeridas:
-
-- Receber registros vindos do worker Go;  
-- Armazenar em uma coleção no MongoDB (ex.: `weather_logs`);  
-- Expor endpoints, como (exemplos):
-  - `GET /api/weather/logs` — listar registros climáticos;
-  - `GET /api/weather/export.csv` — exportar CSV;
-  - `GET /api/weather/export.xlsx` — exportar XLSX;
-  - `GET ou POST /api/weather/insights` — gerar e/ou retornar insights de IA.
-
-Os **insights de IA** podem ser:
-
-- Gerados automaticamente quando novos dados são inseridos;  
-- Calculados sob demanda (quando o frontend solicitar);  
-- Atualizados de forma agendada.
-
-> 💡 O importante é que o sistema seja capaz de **usar os dados históricos de clima** para produzir informações mais ricas, não apenas listar valores crus.
-
----
-
-#### b) Usuários
-
-- Implementar um **CRUD completo de usuários** (ex.: `/api/users`);  
-- Implementar autenticação (JWT ou similar);  
-- Criar um **usuário padrão** automaticamente na inicialização (ex.: `admin@example.com / 123456` — valores podem ser configuráveis via `.env`).
-
----
-
-#### c) Integração com API pública (opcional)
-
-Como parte opcional do desafio, implemente uma funcionalidade que consuma uma **API pública com paginação**, por exemplo:
-
-- [PokéAPI](https://pokeapi.co/) — listagem de Pokémons + detalhe de um Pokémon;  
-- [SWAPI](https://swapi.dev/) — listagem de personagens, planetas ou naves + detalhe.
-
-Sugestão de funcionalidades (opcionais):
-
-- Endpoint no backend que consome a API externa — o frontend não chama a API pública diretamente;  
-- Paginação simples;  
-- Endpoint de detalhe de um item (ex.: Pokémon, personagem, planeta).
-
-> 🌍 Tanto o nome dos endpoints quanto o desenho das rotas ficam **totalmente a seu critério**.
-
----
-
-## 🖥️ Frontend (React + Vite + Tailwind + shadcn/ui)
-
-A aplicação frontend deve ser construída com **React + Vite**, estilizada com **Tailwind** e utilizando componentes do **shadcn/ui**.
-
-Ela deve ter, no mínimo, **essas áreas de funcionalidade**:
-
----
-
-### 🌦️ 1. Dashboard de Clima
-
-O Dashboard será a **página principal** do sistema, exibindo:
-
-- **Dados reais de clima** da sua cidade/localização, obtidos via pipeline Python → Go → NestJS → MongoDB;  
-- **Insights de IA** gerados a partir desses dados.
-
-A forma de exibir essas informações é **livre**.
-
-Você pode, por exemplo, incluir:
-
-- **Cards principais** (exemplos):
-  - Temperatura atual  
-  - Umidade atual  
-  - Velocidade do vento  
-  - Condição (ensolarado, nublado, chuvoso, etc.)  
-
-- **Gráficos** (exemplos):
-  - Temperatura ao longo do tempo;  
-  - Probabilidade de chuva ao longo do tempo;  
-
-- **Tabela de registros** (exemplo):
-  - Data/hora  
-  - Local  
-  - Condição  
-  - Temperatura  
-  - Umidade  
-  - Botões para exportar **CSV/XLSX** (integração com os endpoints do backend).
-
-- **Insights de IA** (forma livre), como:
-  - Texto explicativo (“Alta chance de chuva nas próximas horas”);  
-  - Cards com alertas (“Calor extremo”, “Clima agradável”);  
-  - Gráficos ou visualizações adicionais.
-
-> 💡 Tudo acima são **exemplos ilustrativos**.  
-> O requisito é: o Dashboard deve **mostrar os dados de clima da região + insights de IA**, mas você decide **como** isso será exibido (layout, tipos de gráfico, componentes etc.).
-
----
-
-### 🌐 2. Página opcional – API pública paginada
-
-Uma página (por exemplo, `/explorar`) consumindo a funcionalidade opcional do backend que integra com uma API pública paginada.
-
-Exemplos de UX (apenas sugestões):
-
-- Lista de Pokémons com paginação + página de detalhes de um Pokémon;  
-- Lista de personagens de Star Wars com paginação + detalhes de um personagem.
-
----
-
-### 👤 3. Usuários
-
-Requisitos para a parte de usuários:
-
-- Tela de **login**;  
-- Rotas protegidas (somente usuário autenticado acessa o Dashboard);  
-- CRUD de usuários (listar, criar, editar, remover);  
-- Uso de componentes do **shadcn/ui** (Button, Input, Table, Dialog, Toast, etc.);  
-- Feedback visual adequado (loading, erro, sucesso).
-
----
-
-## 📁 Exportação de dados
-
-- O backend deve expor endpoints para exportar dados de clima em **CSV** e **XLSX**;  
-- O frontend deve oferecer botões no Dashboard para fazer o download desses arquivos.
-
----
-
-## 💡 Ideias de insights (para `/api/weather/insights` ou similar)
-
-A forma de aplicar IA é livre. Algumas ideias possíveis:
-
-- Cálculo de média de temperatura e umidade em determinados períodos;  
-- Detecção de tendência (temperaturas subindo ou caindo);  
-- Pontuação de conforto climático (0–100);  
-- Classificação do dia: “frio”, “quente”, “agradável”, “chuvoso”;  
-- Alertas: “Alta chance de chuva”, “Calor extremo”, “Frio intenso”;  
-- Geração de resumos em texto (ex.: “Nos últimos 3 dias, a temperatura média foi de 28°C, com alta umidade e tendência de chuva no fim da tarde.”).
-
-> 🔍 Os exemplos acima são **sugestões inspiracionais**.  
-> O que será implementado (e em qual serviço) fica a seu critério, desde que seja **coerente com os dados de clima**.
-
----
-
-## 🧠 Critérios de avaliação
-
-- **Funcionalidade completa:** pipeline Python → Message Broker → Go → NestJS → MongoDB → Frontend;  
-- **Clareza de arquitetura:** organização de pastas, camadas e responsabilidades;  
-- **Qualidade de código:** tipagem, legibilidade, padrões adotados;  
-- **Integração entre serviços:** comunicação estável e bem tratada;  
-- **Boas práticas:** validação, tratamento de erros, logs, eslint/prettier;  
-- **UX:** experiência de uso do Dashboard e das telas;  
-- **Criatividade:** na forma de mostrar dados e insights;  
-- **Documentação:** README claro, com passos de execução e configuração;  
-- **Uso correto do Docker Compose** para subir tudo.
-
-**Bônus (não obrigatório):**
-
-- Logs detalhados por serviço;  
-- CI (lint/test) configurado;  
-- Dashboard com filtros, múltiplos tipos de gráfico;  
-- Deploy em ambiente gratuito (Railway, Render, etc.);  
-- Testes automatizados (unitários e/ou e2e).
-
----
-
-## ⚠️ Regras
-
-- Respeitar termos de uso das APIs utilizadas (Open-Meteo/OpenWeather, PokéAPI, SWAPI, etc.);  
-- Não coletar ou armazenar dados pessoais sensíveis;  
-- Usar intervalos razoáveis para chamadas às APIs externas;  
-- Focar em **integração, clareza e coesão**, não apenas em adicionar complexidade;  
-- Você é livre para:
-  - Renomear endpoints;
-  - Alterar nomes de coleções;
-  - Mudar estruturas de diretórios;
-  - Escolher bibliotecas auxiliares — desde que a proposta do desafio seja atendida.
-
----
-
-## 📹 Vídeo obrigatório
-
-Grave um vídeo de **até 5 minutos** explicando:
-
-- Arquitetura geral da aplicação;  
-- Pipeline de dados (Python → Message Broker → Go → NestJS → Frontend);  
-- Como os insights de IA são gerados e exibidos;  
-- Principais decisões técnicas;  
-- Demonstração rápida da aplicação rodando via Docker Compose.
-
-O vídeo deve ser enviado via:
-
-- **YouTube (não listado)**.
-
-Inclua o link no README e/ou na descrição do Pull Request.
-
----
-
-## 🧪 Entrega
-
-A entrega deve ser feita via **Pull Request**, em uma **branch com o seu nome completo**, por exemplo:
-
-- `joao-silva`  
-- `maria-fernanda-souza`
-
-O Pull Request deve conter:
-
-- Código do **backend (NestJS)**;  
-- Código do **frontend (Vite)**;  
-- Código **Python** (coleta de clima);  
-- Código **Go** (worker da fila);  
-- `docker-compose.yml` com todos os serviços (API, frontend, banco, Message Broker, etc.);  
-- Arquivo `.env.example` com todas as variáveis necessárias;  
-- Link do vídeo explicativo (YouTube não listado);  
-- README com:
-  - Como rodar tudo via Docker Compose;  
-  - Como rodar o serviço Python;  
-  - Como rodar o worker Go;  
-  - URLs principais (API, frontend, Swagger, etc.);  
-  - Usuário padrão (login/senha) para acesso inicial.
-
----
-
-## ✅ Checklist rápido
-
-- [ ] Python coleta dados de clima (Open-Meteo ou OpenWeather)  
-- [ ] Python envia dados para a fila  
-- [ ] Worker Go consome a fila e envia para a API NestJS  
-- [ ] API NestJS:
-  - [ ] Armazena logs de clima em MongoDB  
-  - [ ] Exponde endpoints para listar dados  
-  - [ ] Gera/retorna insights de IA (endpoint próprio)  
-  - [ ] Exporta dados em CSV/XLSX  
-  - [ ] Implementa CRUD de usuários + autenticação  
-  - [ ] (Opcional) Integração com API pública paginada  
-- [ ] Frontend React + Vite + Tailwind + shadcn/ui:
-  - [ ] Dashboard de clima com dados reais  
-  - [ ] Exibição de insights de IA  
-  - [ ] CRUD de usuários + login  
-  - [ ] (Opcional) Página consumindo API pública paginada  
-- [ ] Docker Compose sobe todos os serviços  
-- [ ] Código em TypeScript (backend e frontend)  
-- [ ] Vídeo explicativo (máx. 5 minutos)  
-- [ ] Pull Request via branch com seu nome completo  
-- [ ] README completo com instruções de execução  
-- [ ] Logs e tratamento de erros básicos em cada serviço  
-
----
-
-Boa sorte! 🚀  
-Mostre sua capacidade de integrar múltiplas linguagens e serviços em uma aplicação moderna, escalável e inteligente — unindo **engenharia de dados**, **backend**, **frontend** e **IA aplicada**.
+## ✅ Checklist de Funcionalidades
+
+### Coleta de Dados
+- ✅ Python coleta dados meteorológicos da API Open-Meteo
+- ✅ Coleta dados atuais (temperatura, umidade, vento, precipitação)
+- ✅ Coleta previsões horárias (próximas 24 horas)
+- ✅ Coleta previsões diárias (próximos 7 dias)
+- ✅ Python envia dados para RabbitMQ
+
+### Processamento
+- ✅ Worker Go consome do RabbitMQ e encaminha para NestJS
+- ✅ Validação de dados no worker Go
+- ✅ Retry automático em caso de falha
+
+### Armazenamento
+- ✅ NestJS armazena dados no MongoDB
+- ✅ Armazena dados atuais e previsões (horárias e diárias)
+- ✅ Indexação por timestamp e localização
+
+### API Backend
+- ✅ NestJS expõe endpoints meteorológicos
+- ✅ NestJS gera insights de IA
+- ✅ NestJS gera alertas automáticos
+- ✅ NestJS gera previsões futuras
+- ✅ NestJS exporta CSV/XLSX com filtro de período
+- ✅ NestJS implementa CRUD de usuários + autenticação
+- ✅ NestJS integra com API Pokemon (opcional)
+- ✅ Endpoints de localização (países, estados, cidades)
+
+### Frontend
+- ✅ Frontend React com Vite + Tailwind + shadcn/ui
+- ✅ Dashboard exibe dados meteorológicos em tempo real
+- ✅ Dashboard exibe insights de IA
+- ✅ Dashboard exibe alertas meteorológicos
+- ✅ Dashboard exibe previsões futuras
+- ✅ Gráficos interativos com filtros de intervalo
+- ✅ Gráficos com filtros de período (data inicial/final)
+- ✅ Limite inteligente de pontos (15 mobile, 30 desktop)
+- ✅ Modal de exportação com seleção de período
+- ✅ Interface de gerenciamento de usuários
+- ✅ Página exploradora de Pokemon com busca em tempo real
+- ✅ Layout responsivo (mobile e desktop)
+
+### Infraestrutura
+- ✅ Docker Compose orquestra todos os serviços
+- ✅ Todas as variáveis sensíveis em arquivo .env
+- ✅ Valores padrão funcionam out-of-the-box
+- ✅ TypeScript no backend e frontend
+- ✅ README completo e atualizado
