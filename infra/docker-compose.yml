@@ -1,0 +1,100 @@
+services:
+  mongo:
+    image: mongo:7.0
+    container_name: gdash-mongo
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: gdash
+    volumes:
+      - mongo-data:/data/db
+    ports:
+      - '27017:27017'
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: gdash-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    ports:
+      - '5672:5672'
+      - '15672:15672'
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+
+  api:
+    build:
+      context: ../apps/api
+      dockerfile: Dockerfile
+    container_name: gdash-api
+    depends_on:
+      - mongo
+      - rabbitmq
+    env_file:
+      - ../.env
+    ports:
+      - '3000:3000'
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ../apps/frontend
+      dockerfile: Dockerfile
+    container_name: gdash-frontend
+    depends_on:
+      - api
+    env_file:
+      - ../.env
+    ports:
+      - '4173:4173'
+    restart: unless-stopped
+
+  collector:
+    build:
+      context: ../apps/collector-python
+      dockerfile: Dockerfile
+    container_name: gdash-collector
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    env_file:
+      - ../.env
+    environment:
+      COLLECTOR_QUEUE: weather-logs
+      COLLECTOR_BROKER_URL: amqp://guest:guest@rabbitmq:5672/
+      SYNC_QUEUE: weather-logs
+      SYNC_BROKER_URL: amqp://guest:guest@rabbitmq:5672/
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: ../apps/worker-go
+      dockerfile: Dockerfile
+    container_name: gdash-worker
+    depends_on:
+      - rabbitmq
+      - api
+    env_file:
+      - ../.env
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      WEATHER_QUEUE: weather-logs
+      API_URL: http://api:3000/api/weather/logs
+      API_AUTH_EMAIL: ${API_AUTH_EMAIL:-${DEFAULT_ADMIN_EMAIL:-admin@example.com}}
+      API_AUTH_PASSWORD: ${API_AUTH_PASSWORD:-${DEFAULT_ADMIN_PASSWORD:-123456}}
+    restart: unless-stopped
+
+volumes:
+  mongo-data:
+  rabbitmq-data:
+
+networks:
+  default:
+    driver: bridge
