@@ -1,0 +1,138 @@
+version: "3.9"
+
+services:
+  mongodb-test:
+    image: mongo:6
+    container_name: mongodb-test
+    restart: always
+    ports:
+      - "27018:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: root
+      MONGO_INITDB_DATABASE: weather_test
+    volumes:
+      - mongo_data_test:/data/db
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - test_network
+
+  mongo-express-test:
+    image: mongo-express:1
+    container_name: mongo-express-test
+    restart: always
+    ports:
+      - "8082:8081"
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: root
+      ME_CONFIG_MONGODB_ADMINPASSWORD: root
+      ME_CONFIG_MONGODB_SERVER: mongodb-test
+      ME_CONFIG_BASICAUTH_USERNAME: root
+      ME_CONFIG_BASICAUTH_PASSWORD: root
+    depends_on:
+      - mongodb-test
+    networks:
+      - test_network
+
+  rabbitmq-test:
+    image: rabbitmq:3.13-management
+    container_name: rabbitmq-test
+    restart: always
+    ports:
+      - "5673:5672"
+      - "15673:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin
+    volumes:
+      - rabbitmq_data_test:/var/lib/rabbitmq
+    networks:
+      - test_network
+
+  fetch-data-test:
+    build:
+      context: ./fetch-data
+    image: desafio-gdash-2025-02:test-fetch-data
+    container_name: fetch-data-test
+    restart: always
+    depends_on:
+      - rabbitmq-test
+    environment:
+      RABBITMQ_HOST: rabbitmq-test
+      RABBITMQ_USER: admin
+      RABBITMQ_PASSWORD: admin
+      QUEUE_NAME: weather_queue_test
+    networks:
+      - test_network
+
+  backend-test:
+    build:
+      context: ./backend
+    image: desafio-gdash-2025-02:test-backend
+    container_name: backend-test
+    restart: always
+    ports:
+      - "3334:3333"
+    environment:
+      MONGO_HOST: mongodb-test
+      MONGO_PORT: 27017
+      MONGO_USER: root
+      MONGO_PASS: root
+      MONGO_DB: weather_test
+      FRONTEND_ORIGIN: http://localhost:5174
+    depends_on:
+      - mongodb-test
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:3333/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+    networks:
+      - test_network
+
+  worker-test:
+    build:
+      context: ./worker
+    image: desafio-gdash-2025-02:test-worker
+    container_name: worker-test
+    restart: always
+    environment:
+      RABBITMQ_HOST: rabbitmq-test
+      RABBITMQ_USER: admin
+      RABBITMQ_PASSWORD: admin
+      QUEUE_NAME: weather_queue_test
+      BACKEND_HOST: backend-test
+      BACKEND_PORT: 3333
+    depends_on:
+      - rabbitmq-test
+      - backend-test
+    networks:
+      - test_network
+
+  frontend-test:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:3334/
+    image: desafio-gdash-2025-02:test-frontend
+    container_name: frontend-test
+    restart: always
+    ports:
+      - "5174:80"
+    depends_on:
+      - backend-test
+    networks:
+      - test_network
+
+volumes:
+  mongo_data_test:
+  rabbitmq_data_test:
+
+networks:
+  test_network:
+    driver: bridge
