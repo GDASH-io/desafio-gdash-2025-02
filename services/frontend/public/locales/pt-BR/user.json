@@ -1,0 +1,97 @@
+{
+  "userProfileTitle": "Perfil do Usuário",
+  "userProfileDescription": "Gerencie as informações e preferências do seu perfil.",
+  "loadingAvatar": "Carregando avatar...",
+  "typeFileTitle": "JPG, PNG ou GIF, Máximo de 2 MB",
+  "notificationEmailTitle": "Notificações por Email",
+  "notificationEmailDescription": "Receba atualizações por e-mail sobre mudanças climáticas",
+  "alertMeteorologicosTitle": "Alertas Meteorológicos",
+  "alertMeteorologicosDescription": "Receba notificações sobre alertas meteorológicos severos",
+  "dangerAlertTitle": "Zona de Perigo",
+  "dangerAlertDescription": "Ações irreversíveis - use com cautela",
+  "buttonDeleteAccount": "Excluir Conta",
+  "buttonExportData": "Exportar Dados",
+  "buttonCancel": "Cancelar",
+  "buttonSaveChanges": "Salvar Alterações",
+  "buttonLogout": "Sair da conta",
+  "form": {
+    "formTitle": "Criar Conta!",
+    "formSubtitle": "Preencha os dados para criar sua conta",
+    "formMessage": "Já tem uma conta? ",
+    "formButton": "Fazer Login"
+  },
+  "formCreate": {
+    "name": "Nome Completo",
+    "email": "Email",
+    "bio": "Biografia",
+    "location": "Localização",
+    "password": "Senha",
+    "confirmPassword": "Confirmar Senha",
+    "buttonSubmit": "Criar Conta",
+    "namePlaceholder": "seu nome completo",
+    "emailPlaceholder": "seu@email.com",
+    "bioPlaceholder": "sua biografia",
+    "locationPlaceholder": "sua localização",
+    "passwordPlaceholder": "sua senha",
+    "confirmPasswordPlaceholder": "confirme sua senha",
+    "photoLabel": "Foto de Perfil",
+    "hidePhoto": "Remover Foto",
+    "addPhoto": "Adicionar Foto",
+    "photoOptionalText": "Você pode adicionar uma foto depois, se quiser.",
+    "justImageText": "Apenas imagens são permitidas.",
+    "maxMBText": "O tamanho máximo do arquivo é {{maxMB}} MB.",
+    "noImage": "Sem foto",
+    "dragDropText": "Arraste ou solte aqui, JPEG/PNG até {{maxMB}} MB",
+    "fileToChoose": "Escolher arquivo",
+    "errors": {
+      "unknownError": "Ocorreu um erro desconhecido. Por favor, tente novamente mais tarde.",
+      "emailErrorInvalid": "Por favor, insira um email válido.",
+      "passwordErrorCharacters": "A senha deve ter ao menos 6 caracteres.",
+      "confirmPasswordErrorMatch": "As senhas não coincidem.",
+      "urlErrorInvalid": "Por favor, insira uma URL válida."
+    }
+  },
+  "formUpdate": {
+    "title": "Editar Perfil",
+    "description": "Gerencie as informações e preferências do seu perfil.",
+    "userInvalid": "Usuário inválido.",
+    "profileUpdated": "Perfil atualizado com sucesso.",
+    "loading": "Carregando...",
+    "uploadingImage": "Enviando imagem...",
+    "confirmExport": "Você tem certeza que deseja exportar seus dados?",
+    "exportSuccess": "Dados exportados com sucesso.",
+    "confirmDelete": "Você tem certeza que deseja excluir sua conta? Esta ação é irreversível.",
+    "deleteSuccess": "Conta excluída com sucesso.",
+    "deleting": "Excluindo...",
+    "exporting": "Exportando...",
+    "errors": {
+      "errorUpdatingProfile": "Erro ao atualizar o perfil. Por favor, tente novamente mais tarde.",
+      "errorUserNotLoggedIn": "Usuário não está logado.",
+      "errorUserNotFound": "Usuário não encontrado.",
+      "errorLoadingProfile": "Erro ao carregar o perfil. Por favor, tente novamente mais tarde.",
+      "errorFormatExport": "Erro no formato dos dados para exportação. Por favor, tente novamente mais tarde.",
+      "errorExport": "Erro ao exportar dados.",
+      "errorDeleteAccount": "Erro ao excluir a conta. Por favor, tente novamente mais tarde."
+    }
+  },
+  "menu": {
+    "profile": "Perfil",
+    "settings": "Configurações"
+  },
+  "pageUsers": {
+    "title": "Gerenciamento de Usuários",
+    "description": "Visualize e gerencie todos os usuários registrados na plataforma.",
+    "searchPlaceholder": "Pesquisar usuários por nome ou email",
+    "table": {
+      "headerName": "Nome",
+      "headerEmail": "Email",
+      "headerRole": "Função",
+      "status": "Status",
+      "headerActions": "Ações",
+      "noUsersFound": "Nenhum usuário encontrado.",
+      "delete": "Excluir Usuário",
+      "active": "Ativo",
+      "inactive": "Inativo"
+    }
+  }
+}
