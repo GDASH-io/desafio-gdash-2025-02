@@ -27,8 +27,8 @@ func getEnv(key, defaultValue string) string {
 type WeatherData struct {
 	Temperature string `json:"temperature"`
 	Humidity    string `json:"humidity"`
-	WindSpeed   string `json:"wind_speed"`
-	WeatherCode string `json:"weather_code"`
+	WindSpeed   string `json:"windSpeed"`
+	WeatherCode string   `json:"weatherCode"`
 	Condition   string `json:"condition,omitempty"`
 	Rain        string `json:"rain"`
 	Timestamp   string `json:"timestamp"`
@@ -57,53 +57,52 @@ func validateWeatherData(data *WeatherData) error {
 }
 
 var weatherCodesMap = map[int]string{
-	0:  "Clear sky",
-	1:  "Mainly clear, partly cloudy, and overcast",
-	2:  "Mainly clear, partly cloudy, and overcast",
-	3:  "Mainly clear, partly cloudy, and overcast",
-	45: "Fog and depositing rime fog",
-	48: "Fog and depositing rime fog",
-	51: "Drizzle: Light, moderate, and dense intensity",
-	53: "Drizzle: Light, moderate, and dense intensity",
-	55: "Drizzle: Light, moderate, and dense intensity",
-	56: "Freezing Drizzle: Light and dense intensity",
-	57: "Freezing Drizzle: Light and dense intensity",
-	61: "Rain: Slight, moderate and heavy intensity",
-	63: "Rain: Slight, moderate and heavy intensity",
-	65: "Rain: Slight, moderate and heavy intensity",
-	66: "Freezing Rain: Light and heavy intensity",
-	67: "Freezing Rain: Light and heavy intensity",
-	71: "Snow fall: Slight, moderate, and heavy intensity",
-	73: "Snow fall: Slight, moderate, and heavy intensity",
-	75: "Snow fall: Slight, moderate, and heavy intensity",
-	77: "Snow grains",
-	80: "Rain showers: Slight, moderate, and violent",
-	81: "Rain showers: Slight, moderate, and violent",
-	82: "Rain showers: Slight, moderate, and violent",
-	85: "Snow showers slight and heavy",
-	86: "Snow showers slight and heavy",
-	95: "Thunderstorm: Slight or moderate",
-	96: "Thunderstorm with slight and heavy hail",
-	99: "Thunderstorm with slight and heavy hail",
+	0:  "Céu limpo",
+	1:  "Parcialmente nublado",
+	2:  "Parcialmente nublado",
+	3:  "Parcialmente nublado",
+	45: "Neblina",
+	48: "Neblina",
+	51: "Garoa leve",
+	53: "Garoa moderada",
+	55: "Garoa forte",
+	56: "Garoa congelante leve",
+	57: "Garoa congelante forte",
+	61: "Chuva leve",
+	63: "Chuva moderada",
+	65: "Chuva forte",
+	66: "Chuva congelante leve",
+	67: "Chuva congelante forte",
+	71: "Neve leve",
+	73: "Neve moderada",
+	75: "Neve forte",
+	77: "Grãos de neve",
+	80: "Pancadas de chuva leves",
+	81: "Pancadas de chuva moderadas",
+	82: "Pancadas de chuva fortes",
+	85: "Pancadas de neve",
+	86: "Pancadas de neve",
+	95: "Tempestade",
+	96: "Tempestade com granizo",
+	99: "Tempestade com granizo forte",
 }
 
 func getWeatherDescription(code int) string {
 	if description, exists := weatherCodesMap[code]; exists {
 		return description
 	}
-	return "Unknown weather condition"
+	return "Condição climática desconhecida"
 }
 
 func sendToNestJS(jsonData []byte) error {
 	apiURL := getEnv("NESTJS_API_URL", "http://localhost:3000/api/weather/logs")
-
 	client := &http.Client{Timeout: 10 * time.Second}
 	resp, err := client.Post(apiURL, "application/json", bytes.NewBuffer(jsonData))
 	if err != nil {
 		return fmt.Errorf("erro na requisição HTTP: %w", err)
 	}
 	defer resp.Body.Close()
-
+	log.Printf("[INFO] Resposta da API NestJS: %d", resp.StatusCode)
 	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
 		return nil
 	}
@@ -113,11 +112,14 @@ func sendToNestJS(jsonData []byte) error {
 
 func processMessage(msg amqp.Delivery) error {
 	var rawData WeatherData
+	log.Printf("[INFO] Dados recebidos: %+v", string(msg.Body))
 	if err := json.Unmarshal(msg.Body, &rawData); err != nil {
+		log.Printf("[ERROR] Erro ao fazer parse do JSON: %v", err)
 		return fmt.Errorf("erro ao fazer parse do JSON: %w", err)
 	}
 
 	if err := validateWeatherData(&rawData); err != nil {
+		log.Printf("[ERROR] Erro na validação dos dados: %v", err)
 		return fmt.Errorf("erro na validação dos dados: %w", err)
 	}
 
@@ -203,7 +205,7 @@ func main() {
 			if err := msg.Nack(false, true); err != nil {
 				log.Printf("[ERRO] Falha ao fazer NACK: %v", err)
 			} else {
-				log.Printf("[NACK] Mensagem reenfileirada para retry via fila (DeliveryTag: %d)", msg.DeliveryTag)
+				
 			}
 		} else {
 			if err := msg.Ack(false); err != nil {
