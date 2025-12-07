@@ -1,5 +1,7 @@
 # 🌦️ Weather IA — Plataforma de Monitoramento Climático com IA
 
+Video: https://youtu.be/R4AGBw1K-Hc
+
 **Uma solução distribuída, multi-linguagem, orientada a eventos** para coleta, processamento, análise e visualização de dados meteorológicos em tempo real.
 
 Este projeto aplica conceitos modernos de:
