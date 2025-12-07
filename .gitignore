@@ -1,0 +1,15 @@
+# Python
+**/__pycache__/
+*.py[cod]
+
+**/node_modules/
+dist/
+npm-debug.log
+dist/
+backend-api/dist/
+node_modules/
+
+# Logs e Dados
+*.log
+.env
+.env
