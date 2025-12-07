@@ -5,12 +5,12 @@ import { MonthWeatherChartSummary } from "@/components/month-weather-chart-summa
 import { TemperatureLastHours } from "@/components/temperature-last-hours-chart";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WeekSummaryBarChart } from "@/components/week-summary-bar-chart";
-import { useCurrentWeather, useWeatherHistory, useWeatherHistoryMonth, useWeatherHistoryWeek } from "@/hooks/useWeather";
+import { useCurrentWeather, useWeatherHistoryMonth, useWeatherHistoryWeek, useWeatherHourlyToday } from "@/hooks/useWeather";
 import { CloudRainWind, Droplets, Thermometer, Wind } from "lucide-react";
 
 export function Dashboard() {
   const weatherResponse = useCurrentWeather();
-  const weatherLast24HoursResponse = useWeatherHistory(24);
+  const weatherLast24HoursResponse = useWeatherHourlyToday();
   const weatherWeekResponse = useWeatherHistoryWeek();
   const weatherMonthResponse = useWeatherHistoryMonth();
 

@@ -83,28 +83,34 @@ export class WeatherService {
       source: 'historical',
     }));
 
-    const forecast: OpenMeteoHourlyForecast = (await fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=-23.55&longitude=-46.63&hourly=temperature_2m`,
-    ).then((res) => res.json())) as OpenMeteoHourlyForecast;
+    // Get forecast from database
+    const latestWithForecast = await this.weatherModel
+      .findOne({ forecast: { $exists: true, $ne: [] } })
+      .sort({ created_at: -1 })
+      .exec();
 
-    const today = now.toISOString().split('T')[0];
-
-    const forecastToday: HourTemperaturePoint[] = forecast.hourly.time
-      .map((timeStr, index) => {
-        const date = new Date(timeStr);
-        return {
-          hour: date.getHours(),
-          temperature: forecast.hourly.temperature_2m[index],
-          dateStr: timeStr,
-        };
-      })
-      .filter((x) => x.dateStr.startsWith(today))
-      .filter((x) => x.hour > now.getHours())
-      .map((x) => ({
-        hour: x.hour,
-        temperature: x.temperature,
-        source: 'forecast',
-      }));
+    const forecastToday: HourTemperaturePoint[] = [];
+    if (latestWithForecast && latestWithForecast.forecast) {
+      const forecastArray = latestWithForecast.forecast as {
+        hour: number;
+        temperature: number;
+      }[];
+      forecastToday.push(
+        ...forecastArray
+          .filter(
+            (f: { hour: number; temperature: number }) =>
+              f.hour > now.getHours(),
+          )
+          .map(
+            (f: { hour: number; temperature: number }) =>
+              ({
+                hour: f.hour,
+                temperature: f.temperature,
+                source: 'forecast',
+              }) as HourTemperaturePoint,
+          ),
+      );
+    }
 
     return [...historical, ...forecastToday];
   }

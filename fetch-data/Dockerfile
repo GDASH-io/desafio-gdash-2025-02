@@ -11,4 +11,4 @@ ENV RABBITMQ_USER=admin
 ENV RABBITMQ_PASSWORD=admin
 ENV QUEUE_NAME=weather_queue
 
-CMD ["python", "producer.py"]
+CMD ["python", "-u", "producer.py"]

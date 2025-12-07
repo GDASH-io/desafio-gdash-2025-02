@@ -3,6 +3,8 @@ import time
 from publish_weather_data import publish_weather_data
 
 def main():
+  print(">>> Script started")
+
   publish_weather_data()
 
   schedule.every(60).minutes.do(publish_weather_data)

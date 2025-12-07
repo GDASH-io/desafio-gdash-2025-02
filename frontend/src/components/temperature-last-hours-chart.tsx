@@ -11,11 +11,10 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart"
-import type { Weather } from "@/_types/weather"
-import { getLastHours } from "@/utils/get-last-hours"
+import type { WeatherHourlyTodayResponse } from "@/hooks/useWeather"
 
 interface TemperatureLastHoursProps {
-  weather: Weather[]
+  weather: WeatherHourlyTodayResponse[]
 }
 
 const chartConfig = {
@@ -26,22 +25,10 @@ const chartConfig = {
 } satisfies ChartConfig
 
 export function TemperatureLastHours({ weather }: TemperatureLastHoursProps) {
-  const last24hours = getLastHours(24);
-
-  const chartData = last24hours.map(hoursInfo => {
-    const found = weather.find(entry => {
-      const entryHour = new Date(entry.created_at);
-      return (
-        entryHour.getHours() === hoursInfo.timestamp.getHours() &&
-        entryHour.getDate() === hoursInfo.timestamp.getDate() 
-      )
-    });
-
-    return {
-      hour: hoursInfo.label,
-      temp: found ? found.temperature : null,
-    }
-  }).sort((a, b) => a.hour.localeCompare(b.hour))
+  const chartData = weather.map((info) => ({
+    hour: info.hour,
+    temp: info.temperature
+  }))
 
   return (
     <Card>

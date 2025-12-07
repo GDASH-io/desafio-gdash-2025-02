@@ -1,3 +1,8 @@
+export interface ForecastPoint {
+  hour: number;
+  temperature: number;
+}
+
 export class WeatherDTO {
   temperature: number;
   humidity: number;
@@ -10,6 +15,8 @@ export class WeatherDTO {
 
   rain_mm?: number;
   rain_probability?: number;
+
+  forecast?: ForecastPoint[];
 
   source: string;
 }

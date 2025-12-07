@@ -12,7 +12,7 @@ async function bootstrap() {
   });
 
   app.use(cookieParser());
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+
   app.use(passport.initialize());
   await app.listen(process.env.PORT ?? 3333);
 }

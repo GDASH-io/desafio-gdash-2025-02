@@ -28,14 +28,20 @@ func getEnvOrDefault(key, def string) string {
 }
 
 type WeatherMessage struct {
-	Temperature     float64 `json:"temperature"`
-	Humidity        float64 `json:"humidity"`
-	WindSpeed       float64 `json:"wind_speed"`
-	WeatherCode     int     `json:"weather_code"`
-	Condition       string  `json:"condition"`
-	PrecipitationMM float64 `json:"precipitation_mm"`
-	RainProbability float64 `json:"rain_probability"`
-	Source          string  `json:"source"`
+	Temperature     float64         `json:"temperature"`
+	Humidity        float64         `json:"humidity"`
+	WindSpeed       float64         `json:"wind_speed"`
+	WeatherCode     int             `json:"weather_code"`
+	Condition       string          `json:"condition"`
+	PrecipitationMM float64         `json:"precipitation_mm"`
+	RainProbability float64         `json:"rain_probability"`
+	Forecast        []ForecastPoint `json:"forecast"`
+	Source          string          `json:"source"`
+}
+
+type ForecastPoint struct {
+	Hour        int     `json:"hour"`
+	Temperature float64 `json:"temperature"`
 }
 
 func main() {

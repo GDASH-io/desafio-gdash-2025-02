@@ -3,6 +3,12 @@ import { api } from "../lib/ky";
 import type { Weather } from "@/_types/weather";
 import type { Insights } from "@/_types/insights";
 
+export interface WeatherHourlyTodayResponse {
+  hour: number,
+  temperature: number,
+  source: "historical" | "forecast"
+}
+
 interface WeatherHistoryWeekResponse {
   day: string,
   avgTemperature: number,
@@ -36,6 +42,16 @@ export function useWeatherHistory(limit?: number) {
     queryKey: ["weather", "list"],
     queryFn: async () => {
       return api.get(`weather/logs?limit=${limit}`).json<Weather[]>();
+    },
+    staleTime: 1000 * 60,
+  });
+}
+
+export function useWeatherHourlyToday() {
+  return useQuery({
+    queryKey: ["weather", "hourly"],
+    queryFn: async () => {
+      return api.get(`weather/logs/hourly-today`).json<WeatherHourlyTodayResponse[]>();
     },
     staleTime: 1000 * 60,
   });

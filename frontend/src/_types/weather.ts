@@ -1,3 +1,8 @@
+export interface ForecastPoint {
+  hour: number;
+  temperature: number;
+}
+
 export interface Weather {
   _id: string;
   temperature: number;
@@ -7,6 +12,7 @@ export interface Weather {
   weather_code: number;
   precipitation_mm?: number;
   rain_probability?: number;
+  forecast?: ForecastPoint[];
   source: string;
   created_at: string;
 }
