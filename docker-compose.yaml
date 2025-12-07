@@ -1,0 +1,64 @@
+version: "3"
+
+services:
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    restart: always
+
+  mongo:
+    image: mongo:6.0
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    restart: always
+
+  api-nest:
+    build: ./api-nest
+    ports:
+      - "3000:3000"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/clima
+      - JWT_SECRET=SEGREDO_SUPER_SECRETO
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    depends_on:
+      - mongo
+    restart: always
+
+  coletor-python:
+    build: ./python-coletor
+    restart: always
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+    env_file:
+      - ./python-coletor/.env
+
+  worker-go:
+    build: ./go-worker
+    restart: always
+    depends_on:
+      - rabbitmq
+      - api-nest
+    environment:
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - API_URL=http://api-nest:3000/weather
+
+  frontend:
+    build: ./frontend-clima
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:3000
+    depends_on:
+      - api-nest
+    volumes:
+      - ./frontend-clima:/app
+      - /app/node_modules
+
+volumes:
+  mongo-data:
