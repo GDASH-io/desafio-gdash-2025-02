@@ -27,10 +27,10 @@ class WeatherService:
             data = {
                 "temperature": f"{current['temperature_2m']} {currentUnits['temperature_2m']}",
                 "humidity": f"{current['relative_humidity_2m']} {currentUnits['relative_humidity_2m']}",
-                "wind_speed": f"{current['wind_speed_10m']} {currentUnits['wind_speed_10m']}",
-                "weather_code": f"{current['weather_code']} {currentUnits['weather_code']}",
+                "windSpeed": f"{current['wind_speed_10m']} {currentUnits['wind_speed_10m']}",
+                "weatherCode": f"{current['weather_code']}",
                 "rain": f"{current['rain']} {currentUnits['rain']}",
-                "timestamp": data_json['current']['time'],
+                "timestamp": current['time'],
             }
 
             return data
