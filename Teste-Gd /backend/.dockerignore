@@ -1,0 +1,15 @@
+node_modules
+dist
+npm-debug.log
+.env
+.env.local
+.git
+.gitignore
+README.md
+.prettierrc
+.eslintrc.js
+eslint.config.mjs
+test
+coverage
+*.spec.ts
+*.test.ts

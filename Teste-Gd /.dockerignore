@@ -1,0 +1,51 @@
+# Dependencies
+node_modules
+*/node_modules
+
+# Build outputs
+dist
+*/dist
+build
+*/build
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Git
+.git
+.gitignore
+
+# IDE
+.vscode
+.idea
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Database
+Data/mongodb
+*.mongodb
+
+# Cache
+.cache
+*/.cache
+.npm
+
+# Test coverage
+coverage
+*/coverage
+
+# Documentation
+*.md
+!README.md
+
+# Docker
+Dockerfile.local
+docker-compose*.yml
