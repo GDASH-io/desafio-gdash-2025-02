@@ -1,0 +1,9 @@
+openmeteo-requests
+requests-cache
+retry-requests
+pika
+python-dotenv
+schedule
+pandas
+numpy
+pytz

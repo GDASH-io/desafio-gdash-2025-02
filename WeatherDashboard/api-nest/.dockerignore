@@ -1,0 +1,13 @@
+node_modules
+dist
+.git
+.gitignore
+Dockerfile
+npm-debug.log
+yarn.lock
+pnpm-lock.yaml
+coverage
+.env
+.env.*
+.idea
+.vscode

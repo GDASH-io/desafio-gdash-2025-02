@@ -1,0 +1,70 @@
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    restart: unless-stopped
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  collector:
+    build:
+      context: ./collector-py
+      dockerfile: Dockerfile
+    container_name: collector
+    restart: unless-stopped
+    env_file:
+      - ./collector-py/.env
+    depends_on:
+      - rabbitmq
+
+  api:
+    build:
+      context: ./api-nest
+      dockerfile: Dockerfile
+    container_name: api
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./api-nest/.env
+    depends_on:
+      - mongodb
+      - rabbitmq
+
+  worker:
+    build:
+      context: ./worker-go
+      dockerfile: Dockerfile
+    container_name: worker
+    restart: unless-stopped
+    env_file:
+      - ./worker-go/.env
+    depends_on:
+      - rabbitmq
+      - api
+
+  frontend:
+    build:
+      context: ./frontend-react
+      dockerfile: Dockerfile
+    container_name: frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+    env_file:
+      - ./frontend-react/.env
+
+volumes:
+  mongo-data: {}
