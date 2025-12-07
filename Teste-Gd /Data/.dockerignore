@@ -1,0 +1,5 @@
+mongodb
+__pycache__
+.venv
+.env
+*.pyc

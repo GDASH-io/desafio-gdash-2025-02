@@ -1,0 +1,19 @@
+node_modules
+dist
+npm-debug.log
+.env
+.env.local
+.git
+.gitignore
+README.md
+.eslintrc.cjs
+
+coverage
+*.spec.ts
+*.spec.tsx
+*.test.ts
+*.test.tsx
+
+# Cache directories
+.cache
+node_modules/.cache

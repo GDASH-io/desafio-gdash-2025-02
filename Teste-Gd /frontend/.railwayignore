@@ -1,0 +1,4 @@
+# Railway ignora Dockerfiles - usa railway.json com Nixpacks
+Dockerfile.local
+Dockerfile
+*.dockerfile
