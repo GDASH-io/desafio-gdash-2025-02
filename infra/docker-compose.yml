@@ -1,0 +1,152 @@
+version: '3.8'
+
+services:
+  enock-rabbitmq:
+    image: rabbitmq:3-management
+    container_name: enock-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    networks:
+      - enock-net
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  enock-mongo:
+    image: mongo:6
+    container_name: enock-mongo
+    ports:
+      - "27017:27017"
+    networks:
+      - enock-net
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  enock-api:
+    build:
+      context: ../backend
+    container_name: enock-api
+    env_file: ../.env
+    networks:
+      - enock-net
+    ports:
+      - "3000:3000"
+    depends_on:
+      enock-mongo:
+        condition: service_healthy
+      enock-rabbitmq:
+        condition: service_healthy
+
+  enock-producer:
+    build:
+      context: ../producer
+      args:
+        INSTALL_AI: "true"
+    container_name: enock-producer
+    env_file: ../.env
+    networks:
+      - enock-net
+    volumes:
+      - huggingface_cache:/root/.cache/huggingface
+    depends_on:
+      enock-rabbitmq:
+        condition: service_healthy
+
+  enock-worker:
+    build:
+      context: ../worker
+    container_name: enock-worker
+    env_file: ../.env
+    networks:
+      - enock-net
+    depends_on:
+      enock-rabbitmq:
+        condition: service_healthy
+      enock-api:
+        condition: service_started
+      enock-producer:
+        condition: service_started
+  
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    volumes:
+      - ollama_models:/root/.ollama
+    command: serve
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 5s
+
+  ollama-pull:
+    image: ollama/ollama:latest
+    container_name: ollama-pull
+    volumes:
+      - ollama_models:/root/.ollama
+    entrypoint: /bin/sh
+    command: "-c 'sleep 5; ollama pull llama3.2:1b'"
+    environment:
+      - OLLAMA_HOST=ollama:11434
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+  chat-api:
+    build: ../agent_local
+    container_name: chat-api
+    ports:
+      - "8000:8000"
+    environment:
+      OLLAMA_API_URL: http://ollama:11434
+    depends_on:
+      ollama:
+        condition: service_healthy
+      ollama-pull:
+        condition: service_completed_successfully
+
+  enock-frontend:
+    build:
+      context: ../frontend
+    container_name: enock-frontend
+    env_file: ../.env
+    networks:
+      - enock-net
+    ports:
+      - "5173:5173"
+    depends_on:
+      enock-api:
+        condition: service_started
+      enock-worker:
+        condition: service_started
+      enock-producer:
+        condition: service_started
+      chat-api:
+        condition: service_started
+      ollama:
+        condition: service_healthy
+      ollama-pull:
+        condition: service_completed_successfully
+
+networks:
+  enock-net:
+
+volumes:
+  mongo_data:
+  rabbitmq_data:
+  huggingface_cache:
+  ollama_models:
