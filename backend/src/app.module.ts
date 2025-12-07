@@ -5,6 +5,8 @@ import configuration from './config/configuration';
 import { WeatherModule } from './modules/weather/weather.module';
 import { UsersModule } from './modules/users/users.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { PokemonModule } from './modules/pokemon/pokemon.module';
+import { StarWarsModule } from './modules/starwars/starwars.module';
 
 @Module({
   imports: [
@@ -19,6 +21,8 @@ import { AuthModule } from './modules/auth/auth.module';
     WeatherModule,
     UsersModule,
     AuthModule,
+    PokemonModule,
+    StarWarsModule,
   ],
 })
 export class AppModule {}
