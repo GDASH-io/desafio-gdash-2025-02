@@ -1,0 +1,15 @@
+node_modules
+dist
+coverage
+*.log
+.env
+.env.local
+.git
+.gitignore
+README.md
+.vscode
+.idea
+*.md
+test
+*.spec.ts
+
