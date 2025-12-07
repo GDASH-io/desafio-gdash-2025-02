@@ -1,0 +1,101 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Dark mode (default) */
+:root,
+.dark {
+  color-scheme: dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #111827;
+}
+
+.dark body {
+  background-color: #111827;
+  color: rgba(255, 255, 255, 0.87);
+}
+
+.dark .bg-gray-900 {
+  background-color: #111827;
+}
+
+.dark .bg-gray-800 {
+  background-color: #1f2937;
+}
+
+.dark .bg-gray-700 {
+  background-color: #374151;
+}
+
+.dark .text-white {
+  color: #ffffff;
+}
+
+.dark .text-gray-300 {
+  color: #d1d5db;
+}
+
+.dark .text-gray-400 {
+  color: #9ca3af;
+}
+
+/* Light mode */
+.light {
+  color-scheme: light;
+  color: rgba(0, 0, 0, 0.87);
+  background-color: #ffffff;
+}
+
+.light body {
+  background-color: #ffffff;
+  color: rgba(0, 0, 0, 0.87);
+}
+
+.light .bg-gray-900 {
+  background-color: #f9fafb;
+}
+
+.light .bg-gray-800 {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+}
+
+.light .bg-gray-700 {
+  background-color: #f3f4f6;
+}
+
+.light .text-white {
+  color: #111827;
+}
+
+.light .text-gray-300 {
+  color: #4b5563;
+}
+
+.light .text-gray-400 {
+  color: #6b7280;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+#root {
+  width: 100%;
+  margin: 0 auto;
+}
+

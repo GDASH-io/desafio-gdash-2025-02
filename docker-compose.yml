@@ -1,0 +1,269 @@
+version: '3.8'
+
+services:
+  # MongoDB Database
+  mongodb:
+    image: mongo:7.0
+    container_name: gdash-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-admin123}
+      MONGO_INITDB_DATABASE: ${MONGO_DATABASE:-gdash}
+    ports:
+      - "${MONGO_PORT:-27017}:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
+    networks:
+      - gdash-network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # RabbitMQ Message Broker
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: gdash-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-admin}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-admin123}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST:-/}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - gdash-network
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis Cache
+  redis:
+    image: redis:7.2-alpine
+    container_name: gdash-redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - gdash-network
+    healthcheck:
+      test: redis-cli ping
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    command: redis-server --appendonly yes
+
+  # Python Weather Collector
+  python-collector:
+    build:
+      context: ./services/python-collector
+      dockerfile: Dockerfile
+    container_name: gdash-python-collector
+    restart: unless-stopped
+    environment:
+      - RABBITMQ_HOST=gdash-rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=${RABBITMQ_USER:-admin}
+      - RABBITMQ_PASSWORD=${RABBITMQ_PASSWORD:-admin123}
+      - RABBITMQ_VHOST=${RABBITMQ_VHOST:-/}
+      - RABBITMQ_QUEUE=${RABBITMQ_QUEUE:-weather_data}
+      - WEATHER_API_URL=${WEATHER_API_URL:-https://api.open-meteo.com/v1}
+      - LATITUDE=-28.4833
+      - LONGITUDE=-49.0069
+      - COLLECT_INTERVAL=3600
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - gdash-network
+    volumes:
+      - ./services/python-collector:/app
+      - python_collector_logs:/app/logs
+    ports:
+      - "${PYTHON_COLLECTOR_HEALTH_PORT:-8001}:8000"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8000/health" ]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+
+  # Go Worker
+  go-worker:
+    build:
+      context: ./services/go-worker
+      dockerfile: Dockerfile
+    container_name: gdash-go-worker
+    restart: unless-stopped
+    environment:
+      - RABBITMQ_HOST=gdash-rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=${RABBITMQ_USER:-admin}
+      - RABBITMQ_PASSWORD=${RABBITMQ_PASSWORD:-admin123}
+      - RABBITMQ_VHOST=${RABBITMQ_VHOST:-/}
+      - RABBITMQ_QUEUE=${RABBITMQ_QUEUE:-weather_data}
+      - API_URL=http://nestjs-api:3000
+      - API_ENDPOINT=/api/weather/logs
+      - MAX_RETRIES=${MAX_RETRIES:-3}
+      - RETRY_DELAY=${RETRY_DELAY:-5}
+      - BATCH_SIZE=${BATCH_SIZE:-10}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      nestjs-api:
+        condition: service_started
+    networks:
+      - gdash-network
+    volumes:
+      - go_worker_logs:/app/logs
+
+  # NestJS API
+  nestjs-api:
+    build:
+      context: ./services/nestjs-api
+      dockerfile: Dockerfile.simple
+    container_name: gdash-nestjs-api
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - PORT=3000
+      - MONGODB_URI=mongodb://${MONGO_ROOT_USERNAME:-admin}:${MONGO_ROOT_PASSWORD:-admin123}@mongodb:27017/${MONGO_DATABASE:-gdash}?authSource=admin
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - JWT_SECRET=${JWT_SECRET:-your-super-secret-jwt-key-change-in-production}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-15m}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:-your-super-secret-refresh-key-change-in-production}
+      - JWT_REFRESH_EXPIRES_IN=${JWT_REFRESH_EXPIRES_IN:-7d}
+      - DEFAULT_USER_EMAIL=${DEFAULT_USER_EMAIL:-admin@gdash.com}
+      - DEFAULT_USER_PASSWORD=${DEFAULT_USER_PASSWORD:-admin123}
+      - DEFAULT_USER_NAME=${DEFAULT_USER_NAME:-Admin User}
+      - AI_SERVICE_URL=http://python-ai-service:8000
+      - CORS_ORIGIN=http://localhost:5173
+    ports:
+      - "${API_PORT:-3000}:3000"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - gdash-network
+    volumes:
+      - ./services/nestjs-api:/app
+      - /app/node_modules
+      - /app/dist
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:3000/api/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Python AI Service
+  python-ai-service:
+    build:
+      context: ./services/python-ai-service
+      dockerfile: Dockerfile
+    container_name: gdash-python-ai-service
+    restart: unless-stopped
+    environment:
+      - PORT=8000
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    ports:
+      - "${AI_SERVICE_PORT:-8000}:8000"
+    networks:
+      - gdash-network
+    volumes:
+      - ./services/python-ai-service:/app
+      - python_ai_service_logs:/app/logs
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8000/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # React Frontend
+  react-frontend:
+    build:
+      context: ./services/react-frontend
+      dockerfile: Dockerfile
+      target: dev
+    container_name: gdash-react-frontend
+    restart: unless-stopped
+    environment:
+      - VITE_API_URL=http://localhost:3000/api
+      - VITE_WS_URL=ws://localhost:3000
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    depends_on:
+      - nestjs-api
+    networks:
+      - gdash-network
+    volumes:
+      - ./services/react-frontend:/app
+      - /app/node_modules
+    command: npm run dev -- --host
+
+  # Prometheus (Optional - for metrics)
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: gdash-prometheus
+    restart: unless-stopped
+    ports:
+      - "${PROMETHEUS_PORT:-9091}:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    networks:
+      - gdash-network
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+
+  # Grafana (Optional - for dashboards)
+  grafana:
+    image: grafana/grafana:latest
+    container_name: gdash-grafana
+    restart: unless-stopped
+    ports:
+      - "${GRAFANA_PORT:-3001}:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources
+    depends_on:
+      - prometheus
+    networks:
+      - gdash-network
+
+networks:
+  gdash-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+  mongodb_config:
+  rabbitmq_data:
+  redis_data:
+  prometheus_data:
+  grafana_data:
+  python_collector_logs:
+  go_worker_logs:
+  python_ai_service_logs:
+
+

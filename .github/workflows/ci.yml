@@ -1,0 +1,153 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      mongodb:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "echo 'db.runCommand(\"ping\").ok' | mongosh localhost:27017/test --quiet"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      rabbitmq:
+        image: rabbitmq:3.12-management-alpine
+        ports:
+          - 5672:5672
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7.2-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 3s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: services/nestjs-api/package-lock.json
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: services/python-collector/requirements.txt
+
+      - name: Setup Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: '1.21'
+          cache-dependency-path: services/go-worker/go.sum
+
+      # Backend Tests
+      - name: Install NestJS dependencies
+        working-directory: ./services/nestjs-api
+        run: npm ci
+
+      - name: Lint NestJS
+        working-directory: ./services/nestjs-api
+        run: npm run lint
+
+      - name: Test NestJS
+        working-directory: ./services/nestjs-api
+        run: npm run test:cov
+        env:
+          MONGODB_URI: mongodb://localhost:27017/gdash_test
+          JWT_SECRET: test-secret
+          REDIS_HOST: localhost
+
+      # Python Collector Tests
+      - name: Install Python dependencies
+        working-directory: ./services/python-collector
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-asyncio httpx
+
+      - name: Lint Python
+        working-directory: ./services/python-collector
+        run: |
+          pip install flake8 black
+          flake8 . --max-line-length=120 --extend-ignore=E203,W503
+          black --check .
+
+      - name: Test Python Collector
+        working-directory: ./services/python-collector
+        run: |
+          pip install pytest-cov
+          pytest -v --cov=. --cov-report=term-missing
+
+      # Go Worker Tests
+      - name: Test Go Worker
+        working-directory: ./services/go-worker
+        run: |
+          go mod download
+          go test ./... -v -coverprofile=coverage.out -covermode=atomic
+          go tool cover -html=coverage.out -o coverage.html || true
+
+      # Python AI Service Tests
+      - name: Install Python AI dependencies
+        working-directory: ./services/python-ai-service
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Test Python AI Service
+        working-directory: ./services/python-ai-service
+        run: |
+          pip install pytest-cov
+          pytest -v --cov=app --cov-report=term-missing
+
+      # Frontend Tests
+      - name: Install Frontend dependencies
+        working-directory: ./services/react-frontend
+        run: npm ci
+
+      - name: Lint Frontend
+        working-directory: ./services/react-frontend
+        run: npm run lint
+
+      - name: Test Frontend
+        working-directory: ./services/react-frontend
+        run: npm run test:coverage
+
+      # Build checks
+      - name: Build NestJS
+        working-directory: ./services/nestjs-api
+        run: npm run build
+
+      - name: Build Frontend
+        working-directory: ./services/react-frontend
+        run: npm run build
+
+      # Docker build checks
+      - name: Build Docker images
+        run: |
+          docker-compose build
+
+
