@@ -1,0 +1,32 @@
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# TypeScript build
+dist/
+build/
+
+# Environment files
+.env
+*.env
+
+# Python
+__pycache__/
+*.pyc
+
+# Docker
+*.pid
+
+# Logs
+logs/
+*.log
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
