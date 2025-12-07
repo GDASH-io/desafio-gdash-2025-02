@@ -1,0 +1,31 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'nestjs-api'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['nestjs-api:3000']
+        labels:
+          service: 'api'
+
+  - job_name: 'python-collector'
+    static_configs:
+      - targets: ['python-collector:8000']
+        labels:
+          service: 'collector'
+
+  - job_name: 'go-worker'
+    static_configs:
+      - targets: ['go-worker:8080']
+        labels:
+          service: 'worker'
+
+  - job_name: 'python-ai-service'
+    static_configs:
+      - targets: ['python-ai-service:8000']
+        labels:
+          service: 'ai'
+
+
