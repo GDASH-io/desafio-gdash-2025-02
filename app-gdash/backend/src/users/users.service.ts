@@ -41,8 +41,11 @@ export class UsersService {
   }
 
   async findByEmail(email: string): Promise<User | null> {
-    const userDocument = await this.userModel.findOne({ email }).exec();
-    return userDocument ? userDocument.toJSON() : null;
+  const userDocument = await this.userModel.findOne({ email }).select('+password').exec();
+    if (!userDocument) {
+      return null;
+    }
+    return userDocument.toObject();
   }
 
   async update(id: string, updateUserDto: UpdateUserDto): Promise<User> {
