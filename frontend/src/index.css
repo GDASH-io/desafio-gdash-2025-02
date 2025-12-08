@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+/* ====== THEME LIGHT (TURQUESA SUAVE) ====== */
+  :root {
+    --background: 0 0% 100%;               /* branco */
+    --foreground: 224 18% 15%;             /* cinza escuro elegante */
+
+    --card: 0 0% 100%;
+    --card-foreground: 224 18% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 224 18% 15%;
+
+    --primary: 174 45% 45%;                /* turquesa suave */
+    --primary-foreground: 210 40% 98%;     /* quase branco */
+
+    --secondary: 210 16% 92%;              /* cinza claro frio */
+    --secondary-foreground: 224 18% 20%;
+
+    --muted: 210 16% 92%;
+    --muted-foreground: 224 15% 40%;
+
+    --accent: 174 55% 55%;                 /* turquesa um pouco mais intenso */
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214 20% 85%;
+    --input: 214 20% 85%;
+    --ring: 174 55% 55%;
+
+    --radius: 0.5rem;
+  }
+
+  /* ====== THEME DARK (PETRÓLEO + TURQUESA) ====== */
+  .dark {
+    --background: 200 40% 10%;             /* azul petróleo */
+    --foreground: 200 20% 94%;             /* quase branco azulado */
+
+    --card: 200 40% 12%;
+    --card-foreground: 200 20% 94%;
+
+    --popover: 200 40% 12%;
+    --popover-foreground: 200 20% 94%;
+
+    --primary: 174 55% 55%;                /* turquesa médio */
+    --primary-foreground: 200 20% 94%;
+
+    --secondary: 200 20% 20%;              /* cinza azulado */
+    --secondary-foreground: 200 20% 94%;
+
+    --muted: 200 20% 20%;
+    --muted-foreground: 200 20% 70%;
+
+    --accent: 174 65% 65%;                 /* leve brilho */
+    --accent-foreground: 200 40% 10%;
+
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 200 20% 94%;
+
+    --border: 200 20% 30%;
+    --input: 200 20% 30%;
+    --ring: 174 65% 65%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html, body, button {
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+}

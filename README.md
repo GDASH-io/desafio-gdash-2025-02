@@ -1,371 +1,621 @@
-# Desafio para o processo seletivo GDASH 2025/02
+# 🌦️ Desafio GDASH 2025/02 - Sistema de Monitoramento Climático com IA
 
-Repositório destinado aos interessados em participar do processo seletivo GDASH 2025/02.
+Sistema full-stack para coleta, processamento e análise de dados climáticos em tempo real com insights gerados por IA.
 
-## Sobre o GDASH
-
-No ramo da produção de energia fotovoltaica, há a modalidade de produção compartilhada. Nessa modalidade, diferentes pessoas investem na construção de uma mesma usina fotovoltaica e dividem o retorno finaceiro referente à energia gerada pela usina.
-
-Acreditamos que as energias renováveis terão um lugar dominante em nossa economia pelo resto de nossas vidas. Trabalhamos no sentido de ampliar o impacto positivo que as energias renováveis podem ter no meio ambiente e nas nossas vidas. O sucesso da GDASH é resultado de nossa equipe apaixonada, juntamente com nosso compromisso de oferecer a melhor solução.
-
-Sabemos que negócios enfrentam desafios únicos e por isso oferecemos soluções turnkey, customizadas, economicamente viáveis e seguras.
-
-Somos uma startup em estágio de crescimento e você trabalhará diretamente com os fundadores, ajudando a definir a visão, o produto e a experiência do usuário.
-
-<p align="left">
-  <a href="https://www.linkedin.com/company/gdash/">
-    <img src="https://img.shields.io/badge/LinkedIn-%230077B5.svg?&style=flat-square&logo=linkedin&logoColor=white" alt="LinkedIn Button">
-  </a>
-  <a href="https://gdash.io/">
-    <img src="https://img.shields.io/badge/-Website-red" alt="GDASH Website Button">
-  </a>
-</p>
-
-## Sobre a vaga
-
-Já pensou em potencializar o setor que mais cresce na galáxia e trabalhar com uma solução que utiliza tecnologia web de ponta, altamente distribuída com foco em performance e disponibilidade? 👀
-
-Os desenvolvedores GDASH são responsáveis por criar e manter aplicações para clientes internos e externos, prover soluções escaláveis, resilientes e altamente disponíveis que sustentem picos de acesso além de atuar como referência técnica e tutores de outros desenvolvedores.
-
-Procuramos por pessoas dinâmicas e que queiram estar aprendendo sempre. Nossa equipe é jovem, motivada e estamos sempre em busca de soluções criativas para alcançar os resultados que nossos clientes esperam. Se você tem esse perfil, é autoconfiante, autodidata e tem facilidade para lidar com desafios diários, essa vaga é para você!
-
-# 🚀 O Desafio
-
-## 🧭 Visão geral
-O objetivo deste desafio é desenvolver uma aplicação **full-stack** moderna que integre múltiplas linguagens e serviços, com foco em **integração entre sistemas, dados reais e uso de IA**.
-
-Você deverá construir um sistema que:
-
-1. **Coleta dados climáticos** (via **Open-Meteo** ou **OpenWeather**) da sua **cidade/localização**;  
-2. **Envia esses dados periodicamente** para uma **fila** (Message Broker, como RabbitMQ ou até Redis), processada por um **worker em Go**;  
-3. **Armazena os dados** em uma **API NestJS** com **MongoDB**;  
-4. **Exibe um Dashboard** no frontend (React + Vite + Tailwind + shadcn/ui) com os dados coletados;  
-5. Gera **insights baseados em IA** a partir das informações climáticas — podendo ser gerados automaticamente, sob demanda, ou de qualquer outra forma que você julgar adequada;  
-6. Inclui:
-   - **CRUD de usuários** (com autenticação e usuário padrão);
-   - **Página opcional** de integração com uma **API pública paginada** (ex.: PokéAPI, Star Wars API, etc.);
-   - **Exportação de dados** em **CSV/XLSX**;  
-7. Toda a solução deve rodar via **Docker Compose**.
-
-> ⚙️ **Observação importante:**  
-> Os nomes de **endpoints, coleções, entidades, variáveis, bibliotecas e estruturas** usados neste documento são **apenas exemplos ilustrativos**.  
-> Você pode (e deve) adotar as convenções e estruturas que considerar mais adequadas, desde que a **funcionalidade final** seja mantida.
+[![LinkedIn Button](https://img.shields.io/badge/LinkedIn-%230077B5.svg?&style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/company/gdash/)
+[![GDASH Website Button](https://img.shields.io/badge/-Website-red)](https://gdash.io/)
 
 ---
 
-## 🧩 Stack obrigatória
+## 📋 Sobre o Projeto
 
-- **Frontend:** React + Vite + Tailwind + [shadcn/ui](https://ui.shadcn.com)  
-- **Backend (API):** NestJS (TypeScript)  
-- **Banco de dados:** MongoDB (Atlas ou container)  
-- **Fila:** Go + Message Broker (`RabbitMQ`, `Redis`, etc.)  
-- **Coleta de dados:** Python (`requests`, `httpx`, `pandas`, etc.)  
-- **APIs externas:**
-  - Clima (obrigatória): [Open-Meteo](https://open-meteo.com/) ou [OpenWeather](https://openweathermap.org/)
-  - Opcional: qualquer API pública com **paginação**, por exemplo:
-    - [PokéAPI](https://pokeapi.co/)
-    - [SWAPI (Star Wars API)](https://swapi.dev/)
-- **Infra:** Docker / Docker Compose  
-- **Linguagem base:** **TypeScript obrigatório** (frontend e backend)
+Este projeto integra múltiplas linguagens e tecnologias para criar um pipeline completo de dados climáticos, desenvolvido como parte do processo seletivo da GDASH 2025/02 para a vaga de Desenvolvedor Full Stack Junior.
 
----
+### 🎯 Funcionalidades Implementadas
 
-## ⚙️ Escopo funcional
-
-### 1️⃣ Coleta de dados (Python → Fila)
-
-O serviço em **Python** será responsável por:
-
-- Buscar periodicamente (ex.: a cada 1 hora) dados da **previsão do tempo** da sua cidade/localização;  
-- Extrair informações relevantes, como (exemplos):
-  - Temperatura
-  - Umidade
-  - Velocidade do vento
-  - Condição do céu
-  - Probabilidade de chuva  
-- Enviar os dados normalizados para uma **fila** em formato **JSON**.
-
-> 🔹 Estrutura do JSON, nomes de campos e cron/intervalo são **livres** — podem ser adaptados conforme sua arquitetura.
-
-O Python é o **produtor dos dados meteorológicos**. A camada de IA pode ser implementada em Python, no NestJS ou em outro serviço, desde que integrada.
+- ✅ **Coleta Automática**: Python coleta dados climáticos periodicamente (Open-Meteo API)
+- ✅ **Processamento Assíncrono**: RabbitMQ + Worker Go processam dados em tempo real
+- ✅ **API REST Completa**: NestJS com MongoDB, autenticação JWT e validações
+- ✅ **Dashboard Interativo**: React + Vite + Tailwind + shadcn/ui com gráficos em tempo real
+- ✅ **IA Integrada**: Geração de insights usando LLaMA 3 via Groq API
+- ✅ **CRUD de Usuários**: Sistema completo de autenticação e gerenciamento
+- ✅ **Exportação de Dados**: CSV e XLSX para análise externa
+- ✅ **Testes Completos**: 33 testes unitários e de integração
+- ✅ **Docker Compose**: Infraestrutura completa containerizada
 
 ---
 
-### 2️⃣ Fila (Go + Message Broker)
+## 🏗️ Arquitetura do Sistema
 
-Implemente um **worker em Go**, responsável por:
+```
+┌─────────────────┐
+│  Python Script  │ → Coleta dados climáticos (Open-Meteo API)
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│   RabbitMQ      │ → Fila de mensagens
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│   Go Worker     │ → Processa e valida dados
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│  NestJS API     │ → API REST + IA + MongoDB
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│ React Frontend  │ → Dashboard interativo
+└─────────────────┘
+```
 
-- Consumir mensagens da fila;  
-- Validar e transformar os dados, se necessário;  
-- Enviar os registros para a **API NestJS** (por exemplo, um endpoint como `POST /api/weather/logs`);  
-- Confirmar as mensagens com **ack/nack**, implementar **retry básico**;  
-- Registrar logs das operações principais.
+### 🔄 Fluxo de Dados
 
-> 📘 **Observação:**  
-> O nome do endpoint, o body do JSON e a estrutura de erro são **apenas exemplos** neste README.  
-> Você pode definir o contrato de comunicação da forma que achar melhor, desde que o fluxo Python → Message Broker → Go → NestJS funcione corretamente.
-
-Bibliotecas sugeridas (não obrigatórias):
-
-- `github.com/rabbitmq/amqp091-go`  
-- `encoding/json`  
-- `net/http`  
-
----
-
-### 3️⃣ API (NestJS + MongoDB)
-
-A API em **NestJS** será o núcleo do sistema, responsável por:
-
-- Receber e armazenar os dados de clima;  
-- Expor endpoints para consumo pelo frontend;  
-- Orquestrar ou acionar a camada de IA;  
-- Gerenciar usuários.
-
-#### a) Dados de clima
-
-Responsabilidades sugeridas:
-
-- Receber registros vindos do worker Go;  
-- Armazenar em uma coleção no MongoDB (ex.: `weather_logs`);  
-- Expor endpoints, como (exemplos):
-  - `GET /api/weather/logs` — listar registros climáticos;
-  - `GET /api/weather/export.csv` — exportar CSV;
-  - `GET /api/weather/export.xlsx` — exportar XLSX;
-  - `GET ou POST /api/weather/insights` — gerar e/ou retornar insights de IA.
-
-Os **insights de IA** podem ser:
-
-- Gerados automaticamente quando novos dados são inseridos;  
-- Calculados sob demanda (quando o frontend solicitar);  
-- Atualizados de forma agendada.
-
-> 💡 O importante é que o sistema seja capaz de **usar os dados históricos de clima** para produzir informações mais ricas, não apenas listar valores crus.
+1. **Python** coleta dados climáticos a cada 1 hora da API Open-Meteo
+2. **RabbitMQ** armazena mensagens em fila para processamento assíncrono
+3. **Go Worker** consome mensagens, valida e envia para a API NestJS
+4. **NestJS API** armazena no MongoDB e processa com IA
+5. **React Frontend** exibe dashboard com dados e insights em tempo real
 
 ---
 
-#### b) Usuários
+## 🛠️ Stack Tecnológica
 
-- Implementar um **CRUD completo de usuários** (ex.: `/api/users`);  
-- Implementar autenticação (JWT ou similar);  
-- Criar um **usuário padrão** automaticamente na inicialização (ex.: `admin@example.com / 123456` — valores podem ser configuráveis via `.env`).
+### Backend
+- **NestJS** (v10.x) - Framework Node.js com TypeScript
+- **MongoDB** (v7.x) - Banco de dados NoSQL
+- **Mongoose** - ODM para MongoDB
+- **JWT** - Autenticação e autorização
+- **Class Validator** - Validação de DTOs
+- **ExcelJS** - Exportação de planilhas
 
----
+### Frontend
+- **React** (v18.x) - Biblioteca UI
+- **Vite** (v5.x) - Build tool de alta performance
+- **TypeScript** - Tipagem estática
+- **Tailwind CSS** - Framework CSS utility-first
+- **shadcn/ui** - Componentes UI modernos
+- **React Query** - Gerenciamento de estado servidor
+- **React Router** - Roteamento SPA
+- **Recharts** - Biblioteca de gráficos
+- **Axios** - Cliente HTTP
 
-#### c) Integração com API pública (opcional)
+### Processamento & Coleta
+- **Go** (v1.21+) - Worker de processamento da fila
+- **Python** (v3.11+) - Coleta de dados climáticos
+- **RabbitMQ** (v3.12) - Message broker
 
-Como parte opcional do desafio, implemente uma funcionalidade que consuma uma **API pública com paginação**, por exemplo:
-
-- [PokéAPI](https://pokeapi.co/) — listagem de Pokémons + detalhe de um Pokémon;  
-- [SWAPI](https://swapi.dev/) — listagem de personagens, planetas ou naves + detalhe.
-
-Sugestão de funcionalidades (opcionais):
-
-- Endpoint no backend que consome a API externa — o frontend não chama a API pública diretamente;  
-- Paginação simples;  
-- Endpoint de detalhe de um item (ex.: Pokémon, personagem, planeta).
-
-> 🌍 Tanto o nome dos endpoints quanto o desenho das rotas ficam **totalmente a seu critério**.
-
----
-
-## 🖥️ Frontend (React + Vite + Tailwind + shadcn/ui)
-
-A aplicação frontend deve ser construída com **React + Vite**, estilizada com **Tailwind** e utilizando componentes do **shadcn/ui**.
-
-Ela deve ter, no mínimo, **essas áreas de funcionalidade**:
-
----
-
-### 🌦️ 1. Dashboard de Clima
-
-O Dashboard será a **página principal** do sistema, exibindo:
-
-- **Dados reais de clima** da sua cidade/localização, obtidos via pipeline Python → Go → NestJS → MongoDB;  
-- **Insights de IA** gerados a partir desses dados.
-
-A forma de exibir essas informações é **livre**.
-
-Você pode, por exemplo, incluir:
-
-- **Cards principais** (exemplos):
-  - Temperatura atual  
-  - Umidade atual  
-  - Velocidade do vento  
-  - Condição (ensolarado, nublado, chuvoso, etc.)  
-
-- **Gráficos** (exemplos):
-  - Temperatura ao longo do tempo;  
-  - Probabilidade de chuva ao longo do tempo;  
-
-- **Tabela de registros** (exemplo):
-  - Data/hora  
-  - Local  
-  - Condição  
-  - Temperatura  
-  - Umidade  
-  - Botões para exportar **CSV/XLSX** (integração com os endpoints do backend).
-
-- **Insights de IA** (forma livre), como:
-  - Texto explicativo (“Alta chance de chuva nas próximas horas”);  
-  - Cards com alertas (“Calor extremo”, “Clima agradável”);  
-  - Gráficos ou visualizações adicionais.
-
-> 💡 Tudo acima são **exemplos ilustrativos**.  
-> O requisito é: o Dashboard deve **mostrar os dados de clima da região + insights de IA**, mas você decide **como** isso será exibido (layout, tipos de gráfico, componentes etc.).
+### IA & APIs Externas
+- **Groq API** - LLaMA 3 para geração de insights inteligentes
+- **Open-Meteo** - Dados climáticos gratuitos e precisos
 
 ---
 
-### 🌐 2. Página opcional – API pública paginada
+## 📦 Pré-requisitos
 
-Uma página (por exemplo, `/explorar`) consumindo a funcionalidade opcional do backend que integra com uma API pública paginada.
+Antes de começar, certifique-se de ter instalado:
 
-Exemplos de UX (apenas sugestões):
-
-- Lista de Pokémons com paginação + página de detalhes de um Pokémon;  
-- Lista de personagens de Star Wars com paginação + detalhes de um personagem.
-
----
-
-### 👤 3. Usuários
-
-Requisitos para a parte de usuários:
-
-- Tela de **login**;  
-- Rotas protegidas (somente usuário autenticado acessa o Dashboard);  
-- CRUD de usuários (listar, criar, editar, remover);  
-- Uso de componentes do **shadcn/ui** (Button, Input, Table, Dialog, Toast, etc.);  
-- Feedback visual adequado (loading, erro, sucesso).
+- **Docker** (v24.x ou superior)
+- **Docker Compose** (v2.x ou superior)
+- **Node.js** (v18.x ou superior) - apenas para desenvolvimento local
+- **Python** (v3.11 ou superior) - apenas para desenvolvimento local
+- **Go** (v1.21 ou superior) - apenas para desenvolvimento local
 
 ---
 
-## 📁 Exportação de dados
+## 🚀 Como Executar
 
-- O backend deve expor endpoints para exportar dados de clima em **CSV** e **XLSX**;  
-- O frontend deve oferecer botões no Dashboard para fazer o download desses arquivos.
+### Método 1: Docker Compose (Recomendado) ⭐
 
----
+Este é o método mais simples e funciona em qualquer sistema operacional.
 
-## 💡 Ideias de insights (para `/api/weather/insights` ou similar)
+#### 1. Clone o repositório
 
-A forma de aplicar IA é livre. Algumas ideias possíveis:
+```bash
+git clone -b dalton-frugoli-fernandes-almeida https://github.com/seu-usuario/desafio-gdash-2025-02.git
+cd desafio-gdash-2025-02
+```
 
-- Cálculo de média de temperatura e umidade em determinados períodos;  
-- Detecção de tendência (temperaturas subindo ou caindo);  
-- Pontuação de conforto climático (0–100);  
-- Classificação do dia: “frio”, “quente”, “agradável”, “chuvoso”;  
-- Alertas: “Alta chance de chuva”, “Calor extremo”, “Frio intenso”;  
-- Geração de resumos em texto (ex.: “Nos últimos 3 dias, a temperatura média foi de 28°C, com alta umidade e tendência de chuva no fim da tarde.”).
+#### 2. Obtenha sua chave da API Groq 🤖
 
-> 🔍 Os exemplos acima são **sugestões inspiracionais**.  
-> O que será implementado (e em qual serviço) fica a seu critério, desde que seja **coerente com os dados de clima**.
+Para utilizar os recursos de IA do sistema, você precisa de uma chave da API Groq:
 
----
+1. **Acesse**: [https://console.groq.com/](https://console.groq.com/)
+2. **Faça cadastro** (gratuito) ou faça login
+3. **Navegue até**: `API Keys` no menu lateral
+4. **Clique em**: `Create API Key`
+5. **Copie a chave** gerada (ela começa com `gsk_...`)
 
-## 🧠 Critérios de avaliação
+⚠️ **IMPORTANTE**: Guarde esta chave em local seguro! Ela será necessária na próxima etapa.
 
-- **Funcionalidade completa:** pipeline Python → Message Broker → Go → NestJS → MongoDB → Frontend;  
-- **Clareza de arquitetura:** organização de pastas, camadas e responsabilidades;  
-- **Qualidade de código:** tipagem, legibilidade, padrões adotados;  
-- **Integração entre serviços:** comunicação estável e bem tratada;  
-- **Boas práticas:** validação, tratamento de erros, logs, eslint/prettier;  
-- **UX:** experiência de uso do Dashboard e das telas;  
-- **Criatividade:** na forma de mostrar dados e insights;  
-- **Documentação:** README claro, com passos de execução e configuração;  
-- **Uso correto do Docker Compose** para subir tudo.
+> 💡 **Nota**: A chave Groq é **opcional**. Se você não configurá-la, o sistema funcionará normalmente usando insights baseados em regras ao invés de IA.
 
-**Bônus (não obrigatório):**
 
-- Logs detalhados por serviço;  
-- CI (lint/test) configurado;  
-- Dashboard com filtros, múltiplos tipos de gráfico;  
-- Deploy em ambiente gratuito (Railway, Render, etc.);  
-- Testes automatizados (unitários e/ou e2e).
+#### 3. Configure as variáveis de ambiente
 
----
+```bash
+cp .env.example .env
+```
 
-## ⚠️ Regras
+Edite o arquivo `.env` com suas configurações (as principais variáveis já vêm pré-configuradas):
 
-- Respeitar termos de uso das APIs utilizadas (Open-Meteo/OpenWeather, PokéAPI, SWAPI, etc.);  
-- Não coletar ou armazenar dados pessoais sensíveis;  
-- Usar intervalos razoáveis para chamadas às APIs externas;  
-- Focar em **integração, clareza e coesão**, não apenas em adicionar complexidade;  
-- Você é livre para:
-  - Renomear endpoints;
-  - Alterar nomes de coleções;
-  - Mudar estruturas de diretórios;
-  - Escolher bibliotecas auxiliares — desde que a proposta do desafio seja atendida.
+```env
+# MongoDB
+# Troque "USUARIO" e "SENHA" por credenciais de sua escolha
+MONGODB_URI=mongodb://USUARIO:SENHA@mongo:27017/gdash-weather?authSource=admin
+MONGO_INITDB_ROOT_USERNAME=USUARIO
+MONGO_INITDB_ROOT_PASSWORD=SENHA
 
----
+# RabbitMQ
+# Troque "USUARIO" e "SENHA" por credenciais de sua escolha
+RABBITMQ_URL=amqp://USUARIO:SENHA@rabbitmq:5672
+RABBITMQ_USER=USUARIO
+RABBITMQ_PASSWORD=SENHA
 
-## 📹 Vídeo obrigatório
+# Groq API (opcional - para IA)
+# Troque "CHAVE_DA_GROQ" por sua própria chave 
+GROQ_API_KEY=sua-chave-groq-aqui
 
-Grave um vídeo de **até 5 minutos** explicando:
+# (OPCIONAL) Default User
+# Fique à vontade para trocar as credenciais, mas lembre-se delas no momento do login
+DEFAULT_USER_EMAIL=admin@example.com
+DEFAULT_USER_PASSWORD=123456
+DEFAULT_USER_NAME=Administrador
 
-- Arquitetura geral da aplicação;  
-- Pipeline de dados (Python → Message Broker → Go → NestJS → Frontend);  
-- Como os insights de IA são gerados e exibidos;  
-- Principais decisões técnicas;  
-- Demonstração rápida da aplicação rodando via Docker Compose.
+```
 
-O vídeo deve ser enviado via:
+#### 4. Inicie todos os serviços
 
-- **YouTube (não listado)**.
+```bash
+docker-compose up -d --build
+```
 
-Inclua o link no README e/ou na descrição do Pull Request.
+Este comando irá:
+- Baixar todas as imagens Docker necessárias
+- Criar containers para MongoDB, RabbitMQ, API, Frontend, Worker Go e Script Python
+- Configurar a rede entre os containers
+- Inicializar o banco de dados com o usuário padrão
 
----
+#### 5. Verifique os logs (opcional)
 
-## 🧪 Entrega
+```bash
+# Ver logs de todos os serviços
+docker-compose logs -f
 
-A entrega deve ser feita via **Pull Request**, em uma **branch com o seu nome completo**, por exemplo:
+# Ver logs de um serviço específico
+docker-compose logs -f backend
+docker-compose logs -f frontend
+docker-compose logs -f worker-go
+docker-compose logs -f weather-collector
+```
 
-- `joao-silva`  
-- `maria-fernanda-souza`
+#### 6. Acesse o sistema
 
-O Pull Request deve conter:
+- **Frontend**: http://localhost:5173
+- **Backend API**: http://localhost:3000/api
+- **Documentação Swagger**: http://localhost:3000/api/docs
+- **RabbitMQ Management**: http://localhost:15672
 
-- Código do **backend (NestJS)**;  
-- Código do **frontend (Vite)**;  
-- Código **Python** (coleta de clima);  
-- Código **Go** (worker da fila);  
-- `docker-compose.yml` com todos os serviços (API, frontend, banco, Message Broker, etc.);  
-- Arquivo `.env.example` com todas as variáveis necessárias;  
-- Link do vídeo explicativo (YouTube não listado);  
-- README com:
-  - Como rodar tudo via Docker Compose;  
-  - Como rodar o serviço Python;  
-  - Como rodar o worker Go;  
-  - URLs principais (API, frontend, Swagger, etc.);  
-  - Usuário padrão (login/senha) para acesso inicial.
+#### 7. Login no sistema
 
----
+Use as credenciais padrão configuradas no `.env`:
 
-## ✅ Checklist rápido
+```
+Email: admin@example.com
+Senha: 123456
+```
 
-- [ ] Python coleta dados de clima (Open-Meteo ou OpenWeather)  
-- [ ] Python envia dados para a fila  
-- [ ] Worker Go consome a fila e envia para a API NestJS  
-- [ ] API NestJS:
-  - [ ] Armazena logs de clima em MongoDB  
-  - [ ] Exponde endpoints para listar dados  
-  - [ ] Gera/retorna insights de IA (endpoint próprio)  
-  - [ ] Exporta dados em CSV/XLSX  
-  - [ ] Implementa CRUD de usuários + autenticação  
-  - [ ] (Opcional) Integração com API pública paginada  
-- [ ] Frontend React + Vite + Tailwind + shadcn/ui:
-  - [ ] Dashboard de clima com dados reais  
-  - [ ] Exibição de insights de IA  
-  - [ ] CRUD de usuários + login  
-  - [ ] (Opcional) Página consumindo API pública paginada  
-- [ ] Docker Compose sobe todos os serviços  
-- [ ] Código em TypeScript (backend e frontend)  
-- [ ] Vídeo explicativo (máx. 5 minutos)  
-- [ ] Pull Request via branch com seu nome completo  
-- [ ] README completo com instruções de execução  
-- [ ] Logs e tratamento de erros básicos em cada serviço  
+#### 8. Parar os serviços
+
+```bash
+# Parar containers
+docker-compose stop
+
+# Parar e remover containers
+docker-compose down
+
+# Parar, remover containers e volumes (limpa o banco de dados)
+docker-compose down -v
+```
 
 ---
 
-Boa sorte! 🚀  
-Mostre sua capacidade de integrar múltiplas linguagens e serviços em uma aplicação moderna, escalável e inteligente — unindo **engenharia de dados**, **backend**, **frontend** e **IA aplicada**.
+### Método 2: Execução Local (Desenvolvimento)
+
+Para desenvolvimento local sem Docker:
+
+#### 1. MongoDB
+
+```bash
+# Use Docker apenas para MongoDB
+docker run -d --name mongodb -p 27017:27017 mongo:7
+
+# OU use MongoDB Atlas (cloud gratuito)
+# Configure MONGODB_URI no .env
+```
+
+#### 2. RabbitMQ
+
+```bash
+# Use Docker apenas para RabbitMQ
+docker run -d --name rabbitmq \
+  -p 5672:5672 \
+  -p 15672:15672 \
+  rabbitmq:3-management
+```
+
+#### 3. Backend (NestJS)
+
+```bash
+cd backend
+npm install
+cp .env.example .env
+# Configure o .env com suas credenciais locais
+npm run start:dev
+```
+
+#### 4. Frontend (React)
+
+```bash
+cd frontend
+npm install
+cp .env.example .env
+# Configure VITE_API_URL=http://localhost:3000
+npm run dev
+```
+
+#### 5. Go Worker
+
+```bash
+cd go-worker
+go mod download
+go run main.go
+```
+
+#### 6. Python Collector
+
+```bash
+cd python-collector
+pip install -r requirements.txt
+python main.py
+```
+
+---
+
+
+## 🧪 Executando os Testes
+
+### Testes do Backend (NestJS)
+
+```bash
+cd backend
+
+# Testes unitários
+npm run test
+
+# Testes com coverage
+npm run test:cov
+
+# Testes em modo watch
+npm run test:watch
+
+# Testes E2E
+npm run test:e2e
+```
+
+### 📊 Cobertura de Testes
+
+Os testes implementados cobrem:
+
+- ✅ **WeatherService** (16 testes unitários)
+  - Criação de logs climáticos
+  - Listagem com filtros (localização, data)
+  - Busca por ID
+  - Estatísticas e agregações (7 dias, média, min, max)
+  - Geração de insights (IA e fallback para regras)
+  - Exportação CSV/XLSX
+  - Tratamento de erros (NotFoundException)
+
+- ✅ **WeatherController** (16 testes de integração)
+  - Endpoints HTTP
+  - Validação de DTOs
+  - Respostas e status codes
+  - Manipulação de Response objects
+
+- ✅ **Total**: 33 testes passando
+
+**Resultado esperado:**
+```
+Test Suites: 3 passed, 3 total
+Tests:       33 passed, 33 total
+Time:        ~3s
+```
+
+---
+
+## 📡 Endpoints da API
+
+### 🔐 Autenticação
+
+```http
+POST   /auth/login              # Login de usuário
+GET    /auth/validate           # Validar token JWT
+GET    /auth/profile            # Perfil do usuário autenticado
+```
+
+### 🌤️ Weather Logs
+
+```http
+POST   /weather/logs            # Criar novo log climático
+GET    /weather/logs            # Listar logs (com filtros)
+GET    /weather/logs/latest     # Obter o último log registrado
+GET    /weather/logs/:id        # Buscar log por ID
+GET    /weather/stats?days=7    # Estatísticas dos últimos N dias
+GET    /weather/insights        # Insights gerados (IA ou regras)
+GET    /weather/export/csv      # Exportar dados em CSV
+GET    /weather/export/xlsx     # Exportar dados em XLSX
+```
+
+
+### 👥 Usuários
+
+```http
+GET    /users                   # Listar usuários
+GET    /users/:id               # Buscar usuário por ID
+POST   /users                   # Criar novo usuário
+PATCH  /users/:id               # Atualizar usuário
+DELETE /users/:id               # Deletar usuário
+```
+
+### 📚 Documentação Interativa
+
+Acesse a documentação Swagger completa em:
+```
+http://localhost:3000/api/docs
+```
+
+---
+
+## 🧠 Sistema de Insights com IA
+
+O sistema oferece dois modos de geração de insights climáticos:
+
+### 1. Insights com IA (Groq API - LLaMA 3) 🤖
+
+Quando a chave `GROQ_API_KEY` está configurada, o sistema usa IA para gerar insights contextualizados, naturais e personalizados baseados nos dados climáticos históricos.
+
+**Exemplo de resposta:**
+
+```json
+{
+  "summary": {
+    "period": "7 days",
+    "dataPoints": 168,
+    "avgTemperature": "25.3°C",
+    "avgHumidity": "65.2%",
+    "temperatureRange": "20.1°C - 31.5°C",
+    "source": "AI (LLaMA 3 via Groq)"
+  },
+  "insights": [
+    {
+      "type": "info",
+      "message": "A temperatura média está agradável para a região",
+      "recommendation": "Período ideal para atividades ao ar livre"
+    },
+    {
+      "type": "warning",
+      "message": "Umidade ligeiramente elevada detectada",
+      "recommendation": "Mantenha ambientes ventilados"
+    }
+  ],
+  "generatedAt": "2024-12-06T10:30:00.000Z"
+}
+```
+
+### 2. Insights Baseados em Regras (Fallback) 📊
+
+Se a IA não estiver disponível, o sistema automaticamente usa um algoritmo baseado em regras que analisa:
+
+- **Temperatura**: Classificação (frio, agradável, quente)
+- **Umidade**: Níveis (baixa, ideal, alta)
+- **Velocidade do Vento**: Alertas de ventos fortes
+- **Tendências Temporais**: Temperatura subindo/caindo/estável
+- **Índice de Conforto Climático**: Pontuação 0-100
+
+---
+
+## 📊 Estrutura do Banco de Dados
+
+### Collection: `weather_logs`
+
+```javascript
+{
+  _id: ObjectId,
+  location: String,           // "Pindamonhangaba, SP"
+  temperature: Number,        // 25.5 (°C)
+  humidity: Number,           // 65 (%)
+  windSpeed: Number,          // 12 (km/h)
+  condition: String,          // "Sunny", "Cloudy", "Rainy"
+  rainProbability: Number,    // 30 (%)
+  pressure: Number,           // 1013 (hPa)
+  feelsLike: Number,          // 26.2 (°C)
+  uvIndex: Number,            // 5
+  rawData: Object,            // Dados brutos da API
+  timestamp: Date,            // ISODate
+  createdAt: Date,            // Auto-gerado
+  updatedAt: Date             // Auto-gerado
+}
+```
+
+**Índices para Performance:**
+- `{ location: 1, timestamp: -1 }`
+- `{ timestamp: -1 }`
+
+### Collection: `users`
+
+```javascript
+{
+  _id: ObjectId,
+  name: String,
+  email: String,              // Único
+  password: String,           // Hash bcrypt
+  role: String,               // "admin" | "user"
+  createdAt: Date,
+  updatedAt: Date
+}
+```
+
+---
+
+## 🎨 Frontend - Dashboard
+
+Dashboard moderno construído com React, Vite, Tailwind CSS e shadcn/ui.
+
+### Páginas Principais
+
+#### 1. 🔐 Login (`/login`)
+- Autenticação de usuários
+- Validação de formulário com feedback visual
+- Redirecionamento automático
+
+#### 2. 📊 Dashboard (`/dashboard`)
+- **Cards de Dados em Tempo Real**
+  - Temperatura atual, umidade, velocidade do vento
+  - Última atualização
+  - Condição climática atual
+  
+- **Gráficos Interativos** (Recharts)
+  - Temperatura ao longo do tempo (linha)
+  - Umidade ao longo do tempo (área)
+  - Comparação de múltiplas métricas
+  
+- **Insights de IA**
+  - Cards coloridos por tipo (info, warning, success)
+  - Recomendações práticas
+  - Atualização sob demanda
+  
+- **Tabela de Registros**
+  - Listagem com paginação
+  - Filtros por data e localização
+  - Botões de exportação CSV/XLSX
+
+#### 3. 👥 Usuários (`/users`)
+- CRUD completo com interface intuitiva
+- Tabela com ações (editar/deletar)
+- Modais para criar/editar
+- Validação de formulários
+
+
+### Componentes shadcn/ui Utilizados
+
+- `Button`, `Input`, `Card`, `Table`, `Dialog`
+- `Toast`, `Badge`, `Select`, `Tabs`, `Alert`
+- `Chart` (integrado com Recharts)
+
+---
+
+## 🔐 Autenticação e Segurança
+
+### JWT Authentication
+
+- Tokens com validade configurável (padrão: 7 dias)
+- Refresh token automático no frontend
+- Proteção de rotas via Guards (NestJS)
+- Validação de sessão em todas as requisições
+
+
+### Usuário Padrão
+
+Criado automaticamente na primeira inicialização:
+
+```
+Email: admin@example.com
+Senha: 123456
+Role: admin
+```
+
+⚠️ **IMPORTANTE**: Altere essas credenciais em ambiente de produção!
+
+---
+
+## 🚀 Melhorias Futuras
+
+Possíveis evoluções do projeto:
+
+- [ ] Aumentar cobertura de testes (>90%)
+- [ ] CI/CD com GitHub Actions
+- [ ] Mais tipos de gráficos e visualizações
+- [ ] Notificações push para alertas climáticos
+- [ ] Cache com Redis para melhor performance
+- [ ] Suporte para múltiplas localizações
+- [ ] PWA (Progressive Web App)
+
+---
+
+## 🎥 Vídeo Explicativo
+
+📹 **[Clique aqui para assistir ao vídeo demonstrativo](https://youtu.be/dAgNl4d0i8w)**
+
+**Duração**: ~5 minutos
+
+**Conteúdo do vídeo**:
+1. Visão geral da arquitetura
+2. Demonstração do sistema rodando
+3. Pipeline de dados (Python → RabbitMQ → Go → NestJS → Frontend)
+4. Sistema de insights com IA
+5. Principais decisões técnicas
+
+---
+
+## 👤 Autor
+
+**Dalton Frugoli Fernandes Almeida**
+
+- GitHub: [daltonfrugoli](https://github.com/daltonfrugoli)
+- LinkedIn: [dalton-frugoli](https://linkedin.com/in/dalton-frugoli)
+- Email: daltonfrugoli7@gmail.com
+
+---
+
+## 🙏 Agradecimentos
+
+- **GDASH** pela oportunidade de participar do processo seletivo
+- **Open-Meteo** pelos dados climáticos gratuitos e de qualidade
+- **Groq** pela API de IA com LLaMA 3
+- Comunidade open source pelas excelentes ferramentas
+
+---
+
+## 📚 Referências e Documentação
+
+- [Desafio Original GDASH](https://github.com/GDASH-io/desafio-gdash-2025-02)
+- [NestJS Documentation](https://docs.nestjs.com/)
+- [React Documentation](https://react.dev/)
+- [shadcn/ui Components](https://ui.shadcn.com/)
+- [Open-Meteo API](https://open-meteo.com/en/docs)
+- [RabbitMQ Tutorials](https://www.rabbitmq.com/tutorials)
+- [Go Documentation](https://go.dev/doc/)
+- [MongoDB Documentation](https://www.mongodb.com/docs/)
+
+---
+
+## 📄 Licença
+
+Este projeto foi desenvolvido como parte do processo seletivo da GDASH 2025/02 e está disponível para fins educacionais e de avaliação.
+
+---
+
+<div align="center">
+
+**⚡ Desenvolvido com dedicação para o Desafio GDASH 2025/02**
+
+[![Made with NestJS](https://img.shields.io/badge/Made%20with-NestJS-E0234E?style=for-the-badge&logo=nestjs)](https://nestjs.com/)
+[![Made with React](https://img.shields.io/badge/Made%20with-React-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![Made with Go](https://img.shields.io/badge/Made%20with-Go-00ADD8?style=for-the-badge&logo=go&logoColor=white)](https://go.dev/)
+[![Made with Python](https://img.shields.io/badge/Made%20with-Python-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org/)
+
+</div>
