@@ -13,5 +13,5 @@ export class CreateUserDto {
   password: string;
 
   @IsDateString()
-  birthDate: Date;
+  birthDate: string;
 }
