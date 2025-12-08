@@ -1,0 +1,92 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.runCommand({ ping: 1 })"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmqctl", "status"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  weather-producer:
+    build:
+      context: ./python-app
+    env_file:
+      - ./python-app/.env
+    container_name: weather-producer
+    ports:
+      - "8000:8000"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  worker-go:
+    build:
+      context: ./worker-go
+    env_file:
+      - ./worker-go/.env
+    container_name: worker-go
+    restart: always
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  nest-api:
+    build:
+      context: ./nest-api
+      dockerfile: Dockerfile
+      target: development
+    env_file:
+      - ./nest-api/.env
+    container_name: nest-api
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./nest-api:/app
+      - /app/node_modules
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  frontend-dev:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: development
+    container_name: frontend-dev
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      NODE_ENV: development
+    command: ["pnpm", "run", "dev"]
+    depends_on:
+      - nest-api
+
+volumes:
+  mongo-data:
+  rabbitmq-data:

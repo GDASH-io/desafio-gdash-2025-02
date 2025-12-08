@@ -1,0 +1,13 @@
+node_modules
+.pnpm-store
+.pnpm
+dist
+build
+.vite
+.idea
+.vscode
+.git
+.DS_Store
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
