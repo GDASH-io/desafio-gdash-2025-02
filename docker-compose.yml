@@ -1,0 +1,69 @@
+version: "3.9"
+
+services:
+  mongo:
+    image: mongo:6
+    container_name: mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: always
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    restart: always
+
+  weather-frontend:
+    build: ./weather-frontend
+    container_name: weather-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: http://weather-api:3000
+    depends_on:
+      - weather-api
+    restart: always
+
+
+  weather-api:
+    build: ./weather-api
+    container_name: weather-api
+    env_file:
+      - ./weather-api/.env
+    ports:
+      - "3000:3000"
+    environment:
+      MONGO_URL: mongodb://mongo:27017/weather 
+    depends_on:
+      - mongo
+      - rabbitmq
+    restart: always
+
+  weather-worker:
+    build: ./weather-worker
+    container_name: weather-worker
+    environment:
+      RABBIT_URL: amqp://guest:guest@rabbitmq:5672/
+      API_URL: http://weather-api:3000/api/weather/logs
+    depends_on:
+      - rabbitmq
+      - weather-api
+    restart: always
+
+  weather-collector:
+    build: ./weather-collector
+    container_name: weather-collector
+    environment:
+      RABBIT_HOST: rabbitmq
+      QUEUE_NAME: weather-data
+    depends_on:
+      - rabbitmq
+    restart: always
+
+volumes:
+  mongo_data:
