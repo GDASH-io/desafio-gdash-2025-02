@@ -26,6 +26,6 @@ def run_scheduler(interval_seconds=3600):
 
 if __name__ == "__main__":
     try:
-        run_scheduler() 
+        run_scheduler(3600) # 1 hour interval
     except KeyboardInterrupt:
         print("\n[!] Stopped")
