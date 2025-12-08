@@ -1,0 +1,162 @@
+version: "3.9"
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - weather_net
+
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: weather-db
+      MYSQL_USER: user
+      MYSQL_PASSWORD: user123
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    command: --default-authentication-plugin=caching_sha2_password
+    networks:
+      - weather_net
+    restart: always
+
+  backend:
+    build: ./backend
+    container_name: backend
+    depends_on:
+      - rabbitmq
+      - mysql
+    env_file: ./backend/.env
+    # environment:
+    #   DATABASE_URL: mysql://root:root@mysql:3306/weather
+    ports:
+      - "3000:3000"
+    networks:
+      - weather_net
+    # command: sh -c "yarn build && npx prisma db push && yarn start:prod"
+    command: sh -c "yarn build && npx prisma generate && until nc -z mysql 3306; do echo '⏳ Aguardando MySQL...'; sleep 2; done && npx prisma db push && yarn start:prod"
+    restart: always
+
+  weather_service:
+    build: ./weather_service
+    container_name: weather_service
+    env_file: ./weather_service/.env
+    depends_on:
+      - rabbitmq
+    networks:
+      - weather_net
+    restart: always
+
+  weather_worker:
+    build: ./weather_worker
+    container_name: weather_worker
+    env_file: ./weather_worker/.env
+    depends_on:
+      - rabbitmq
+      - backend
+    networks:
+      - weather_net
+    restart: always
+
+  frontend:
+    build:
+      context: ./frontend # ⬅ ajuste se seu frontend estiver em outra pasta
+      dockerfile: Dockerfile # ⬅ arquivo Dockerfile do frontend
+    container_name: frontend
+    ports:
+      - "5173:80" # Porta externa 5173 → Nginx interno 80
+    env_file:
+      - ./frontend/.env # ⬅ Vite vai usar esse .env no build
+    depends_on:
+      - backend # ⬅ backend precisa estar rodando antes
+    networks:
+      - weather_net
+    restart: unless-stopped
+
+networks:
+  weather_net:
+    driver: bridge
+
+volumes:
+  mysql_data:
+# version: "3.9"
+
+# services:
+#   rabbitmq:
+#     image: rabbitmq:3-management
+#     container_name: rabbitmq
+#     ports:
+#       - "5672:5672"
+#       - "15672:15672"
+#     networks:
+#       - weather_net
+
+#   weather_service:
+#     build: ./weather_service
+#     container_name: weather_service
+#     env_file: ./weather_service/.env
+#     depends_on:
+#       - rabbitmq
+#     networks:
+#       - weather_net
+#     restart: always
+
+#   weather_worker:
+#     build: ./weather_worker
+#     container_name: weather_worker
+#     env_file: ./weather_worker/.env
+#     depends_on:
+#       - rabbitmq
+#       - backend
+#     networks:
+#       - weather_net
+#     restart: always
+
+#   backend:
+#     build: ./backend
+#     container_name: backend
+#     ports:
+#       - "3000:3000"
+#     networks:
+#       - weather_net
+#     restart: always
+
+# networks:
+#   weather_net:
+#     driver: bridge
+# version: "3.9"
+
+# services:
+#   rabbitmq:
+#     image: rabbitmq:3-management
+#     container_name: rabbitmq
+#     ports:
+#       - "5672:5672"
+#       - "15672:15672"
+#     environment:
+#       RABBITMQ_DEFAULT_USER: guest
+#       RABBITMQ_DEFAULT_PASS: guest
+#     networks:
+#       - weather_net
+
+#   weather_service:
+#     build: .
+#     container_name: weather_service
+#     env_file: .env
+#     depends_on:
+#       - rabbitmq
+#     networks:
+#       - weather_net
+#     restart: always
+
+# networks:
+#   weather_net:
+#     driver: bridge
+
