@@ -20,7 +20,7 @@ python -m producer.main
 Em outro terminal, na pasta raiz do projeto, rode:
 uvicorn backend.app.main:app --reload --port 8000
 
-### 3. Servidor:
+### 3. Servidor ✅:
 
 No terminal, na pasta raiz do projeto, rode:
 frontend/index.html
