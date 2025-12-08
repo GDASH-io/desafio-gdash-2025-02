@@ -1,0 +1,86 @@
+
+version: '3.8'
+
+services:
+  
+  mongo:
+    image: mongo:6.0
+    container_name: gdash-mongo
+    ports:
+      - "27017:27017"
+    environment:
+      - SECRET_JWT='GDASH/2025'
+      - CLIENT_URL='http://localhost:5173'
+      - GEMINI_API_KEY='AIzaSyBJsT_62YRuZSTS89AjSRHLiS-Y1mjk6Ls'
+    volumes:
+      - mongo_data:/data/db 
+    networks:
+      - app-network
+
+  backend:
+    build: ./gdash-backend
+    container_name: gdash-backend
+    ports:
+      - "3000:3000"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/weather_db 
+    depends_on:
+      - mongo
+    networks:
+      - app-network
+
+  frontend:
+    build: ./gdash-frontend
+    container_name: gdash-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:3000
+    depends_on:
+      - backend
+    volumes:
+      - ./gdash-frontend:/app 
+      - /app/node_modules
+    networks:
+      - app-network
+    
+  python_app:
+    build: ./gdash-fetch-data
+    container_name: gdash-fetch-data
+    ports:
+      - "5000:5000" 
+    volumes:
+      - ./gdash-fetch-data:/app 
+    networks:
+      - app-network
+    command: python -u main.py
+  
+  go_app:
+    build: ./gdash-worker
+    container_name: gdash-worker
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+    ports:
+      - "8080:8080" 
+    volumes:
+      - ./gdash-worker:/*
+    networks:
+      - app-network
+
+  rabbitmq:
+    image: rabbitmq:3-management 
+    container_name: gdash-rabbit
+    ports:
+      - "5672:5672"   
+      - "15672:15672" 
+    networks:
+      - app-network
+
+volumes:
+  mongo_data:
+
+networks:
+  app-network:
+    driver: bridge
