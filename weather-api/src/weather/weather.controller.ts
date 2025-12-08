@@ -13,13 +13,15 @@ export class WeatherController {
   }
 
   @Get('logs')
-  async listLogs(): Promise<any[]> {
-    return this.weatherService.findAll();
+   async listLogs(): Promise<any> {
+   return this.weatherService.findAll();
   }
 
-    @Get('export/csv')
-    async exportCsv(@Res() res: Response) {
-    const csvFile = await this.weatherService.exportToCsv();
+
+
+  @Get('export/csv')
+   async exportCsv(@Res() res: Response) {
+   const csvFile = await this.weatherService.exportToCsv();
 
     res.setHeader('Content-Type', 'text/csv');
     res.setHeader(

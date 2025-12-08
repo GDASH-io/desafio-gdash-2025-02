@@ -5,6 +5,7 @@ import { WeatherLog } from './weather.schema';
 import * as ExcelJS from 'exceljs';
 import OpenAI from "openai";
 
+
 @Injectable()
 export class WeatherService {
 
