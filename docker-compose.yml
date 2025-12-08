@@ -1,0 +1,69 @@
+services:
+  dataservice:
+    build: ./python-service
+    container_name: python-service
+    ports:
+      - "8000:8000"
+    environment:
+      - API_OPEN_WHEATER_KEY=${API_OPEN_WHEATER_KEY}
+      - API_URL_OPEN_WHEATER=${API_URL_OPEN_WHEATER}
+    depends_on:
+      - queue
+
+  queue:
+    image: rabbitmq:management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    restart: always
+
+  worker:
+    build: ./go-worker
+    container_name: go-worker
+    ports:
+      - "8080:8080"
+    depends_on:
+      - queue
+    restart: always
+
+  api:
+    build: ./api
+    container_name: nestjs-app
+    ports:
+      - "3000:3000"
+    environment:
+      - MONGO_URL=${MONGO_URL}
+      - JWT_SECRET=${JWT_SECRET}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+    depends_on:
+      - worker
+      - mongoDB
+  frontend:
+    build: ./frontend
+    ports:
+      - "8081:8081"
+    depends_on:
+      - api
+  mongoDB:
+    image: mongo:latest
+    container_name: mongoDB
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_INITDB_ROOT_USERNAME}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_INITDB_ROOT_PASSWORD}
+      - MONGO_INITDB_DATABASE=${MONGO_INITDB_DATABASE}
+    volumes:
+      - mongodb-data:/data/db
+
+volumes:
+  rabbitmq_data:
+    driver: local
+  mongodb-data:
+    driver: local
