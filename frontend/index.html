@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Weather Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+            width: 340px;
+            text-align: center;
+        }
+        h2 {
+            margin-top: 0;
+            color: #222;
+        }
+        .value {
+            font-size: 22px;
+            font-weight: bold;
+            color: #374151;
+        }
+        .label {
+            font-size: 14px;
+            color: #6b7280;
+        }
+        #status {
+            margin-top: 15px;
+            font-size: 12px;
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Clima Atual</h2>
+
+        <p class="label">Temperatura</p>
+        <p class="value" id="temp">--</p>
+
+        <p class="label">Umidade</p>
+        <p class="value" id="humidity">--</p>
+
+        <p class="label">Vento</p>
+        <p class="value" id="wind">--</p>
+
+        <p class="label">Condição</p>
+        <p class="value" id="cond">--</p>
+
+        <p class="label">Última atualização</p>
+        <p class="value" id="timestamp">--</p>
+
+        <p id="status">Conectando...</p>
+    </div>
+
+<script>
+    const statusEl = document.getElementById("status");
+
+    function update(data) {
+        document.getElementById("temp").innerText = data.temperature + " °C";
+        document.getElementById("humidity").innerText = data.humidity + " %";
+        document.getElementById("wind").innerText = data.wind_speed + " km/h";
+        document.getElementById("cond").innerText = data.condition;
+        
+        document.getElementById("timestamp").innerText = data.timestamp;
+    }
+
+    async function fallbackFetch() {
+        try {
+            const res = await fetch("http://127.0.0.1:8000/weather");
+            const jsonResponse = await res.json();
+            
+            const rawDataString = jsonResponse.weather; 
+            const data = JSON.parse(rawDataString); 
+            
+            update(data);
+            statusEl.innerText = "Atualizado via HTTP (fallback)";
+        } catch (err) {
+            statusEl.innerText = "Erro ao buscar clima (HTTP)";
+            console.error("Erro ao buscar clima via HTTP:", err);
+        }
+    }
+
+    function startWebSocket() {
+        const ws = new WebSocket("ws://127.0.0.1:8000/ws/weather");
+
+        ws.onopen = () => {
+            statusEl.innerText = "Conectado via WebSocket";
+        };
+
+        ws.onmessage = event => {
+            const data = JSON.parse(event.data);
+            update(data);
+            statusEl.innerText = "Atualizado via WebSocket";
+        };
+
+        ws.onerror = () => {
+            statusEl.innerText = "Erro no WebSocket — usando fallback";
+            ws.close();
+        };
+
+        ws.onclose = () => {
+            statusEl.innerText = "WebSocket fechado — fallback ativo";
+            fallbackFetch();
+            setInterval(fallbackFetch, 5000);
+        };
+    }
+
+    startWebSocket(); 
+</script>
+
+</body>
+</html>
