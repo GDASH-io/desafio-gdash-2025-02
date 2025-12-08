@@ -1,3 +1,5 @@
+https://www.youtube.com/watch?v=cNciciAlDcc
+
 # Desafio para o processo seletivo GDASH 2025/02
 
 Repositório destinado aos interessados em participar do processo seletivo GDASH 2025/02.
