@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "@nestjs/axios": "^4.0.1",
+    "@nestjs/config": "^4.0.2",
+    "axios": "^1.13.2",
+    "groq-sdk": "^0.37.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/xlsx": "^0.0.35",
+    "vite": "^7.2.6"
+  }
+}
