@@ -1,0 +1,68 @@
+
+# VSCode
+.vscode/
+*.code-workspace
+
+# NodeJS
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+bun.lockb
+
+# Build / Output
+dist/
+build/
+.next/
+out/
+
+# Cache
+.cache/
+.temp/
+.tmp/
+.parcel-cache/
+.eslintcache
+stylelintcache
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env/
+.venv/
+venv/
+
+# Go
+bin/
+vendor/
+*.exe
+*.test
+
+# Arquivos de ambiente
+.env
+*.env
+
+# Logs
+*.log
+logs/
+*.out
+*.err
+
+# Mac
+.DS_Store
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Docker
+docker-data/
+docker-compose.override.yml
+
+# Build/Dist
+dist/
+build/
+coverage/
+
