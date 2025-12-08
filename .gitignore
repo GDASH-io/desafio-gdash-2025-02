@@ -7,3 +7,4 @@ worker/node_modules
 collector/venv
 collector/__pycache__
 collector/requirements.txt
+.env
