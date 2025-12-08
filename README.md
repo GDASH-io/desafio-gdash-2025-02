@@ -1,6 +1,6 @@
 # 🌦️ GDash - Plataforma de Monitoramento Climático com IA
 
-Link do vídeo:
+Link do vídeo: https://youtu.be/fPXheG9fAto
 
 ---
 
