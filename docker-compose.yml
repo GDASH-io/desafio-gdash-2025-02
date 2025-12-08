@@ -1,0 +1,62 @@
+version: '3.9'
+services:
+  mongo:
+    image: mongo:6
+    container_name: gdash-mongo
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo_data:/data/db
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: gdash-rabbitmq
+    ports:
+      - '5672:5672'
+      - '15672:15672'
+  api:
+    build: ./backend
+    container_name: gdash-api
+    environment:
+      - MONGO_URI=${MONGO_URI}
+      - JWT_SECRET=${JWT_SECRET}
+      - WORKER_SECRET=${WORKER_SECRET}
+      - DEFAULT_ADMIN_EMAIL=${DEFAULT_ADMIN_EMAIL}
+      - DEFAULT_ADMIN_PASSWORD=${DEFAULT_ADMIN_PASSWORD}
+    depends_on:
+      - mongo
+    ports:
+      - '3000:3000'
+  worker:
+    build: ./worker
+    container_name: gdash-worker
+    environment:
+      - RABBITMQ_URL=${RABBITMQ_URL}
+      - API_URL=http://api:3000/api
+      - WORKER_SECRET=${WORKER_SECRET}
+    depends_on:
+      - api
+      - rabbitmq
+  collector:
+    build: ./collector
+    container_name: gdash-collector
+    environment:
+      - RABBITMQ_URL=${RABBITMQ_URL}
+      - LATITUDE=${LATITUDE}
+      - LONGITUDE=${LONGITUDE}
+      - LOCATION=${LOCATION}
+      - COLLECT_INTERVAL_MINUTES=${COLLECT_INTERVAL_MINUTES}
+    depends_on:
+      - rabbitmq
+  web:
+    build: ./frontend
+    container_name: gdash-web
+    environment:
+      - VITE_API_URL=http://localhost:3000/api
+    depends_on:
+      - api
+    ports:
+      - '5173:5173'
+
+volumes:
+  mongo_data:
+
