@@ -104,6 +104,10 @@ Geração de Insights via IA (Gemini / Groq / OpenAI)
 
 ### 1. Configurar `.env`
 
+## frontend
+
+crie um .env vazio para não lançar erro.
+
 ## python-api
 
 ```
