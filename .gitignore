@@ -1,0 +1,10 @@
+.venv
+backend/node_modules
+frontend/node_modules
+worker/bin
+worker/pkg
+worker/node_modules
+collector/venv
+collector/__pycache__
+collector/requirements.txt
+.env
