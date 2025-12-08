@@ -39,7 +39,7 @@ services:
       - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
       - PORT=3000
       - JWT_SECRET=change_me
-      - GEMINI_API_KEY=AIzaSyC0g4ZVgHCEh5BGdf7RA0n65nSMc9C22Cc
+      - GEMINI_API_KEY=
 
   worker:
     build:
