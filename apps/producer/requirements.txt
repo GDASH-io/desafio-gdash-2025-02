@@ -1,0 +1,11 @@
+openmeteo-requests
+requests-cache
+retry-requests
+python-dotenv
+pika
+schedule
+numpy
+pandas
+openpyxl
+xlsxwriter
+openai
