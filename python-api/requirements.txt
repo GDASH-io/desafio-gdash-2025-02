@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+pandas
+pika
+openmeteo-requests
+requests-cache
+retry-requests
+pydantic
+load_dotenv

@@ -1,0 +1,106 @@
+services:
+
+  mongo:
+    image: mongo:6
+    container_name: mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - app-net
+    healthcheck:
+      test: [ "CMD", "mongosh", "--eval", "db.adminCommand('ping')" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+      TZ: America/Sao_Paulo
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "check_port_connectivity" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - app-net
+
+  python-api:
+    build: ./python-api
+    container_name: python-api
+    ports:
+      - "8000:8000"
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      API_KEY: a1255863369b256a5c82d668ffc1c90a
+      TZ: America/Sao_Paulo
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - app-net
+
+  nest-api:
+    build: ./nest-api
+    container_name: nest-api
+    ports:
+      - "3000:3000"
+    environment:
+      - MONGO_URL=mongodb://mongo:27017/weatherdb
+      - JWT_SECRET=6f635f246e2e0e4b2e3d2c5b7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6
+      - TZ=America/Sao_Paulo
+    depends_on:
+      mongo:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - app-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/weather/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  go-worker:
+    build: ./go-worker
+    container_name: go-worker
+    environment:
+      RABBIT_URL: amqp://guest:guest@rabbitmq:5672/
+      NEST_URL: http://nest-api:3000
+      API_KEY: a1255863369b256a5c82d668ffc1c90a
+      QUEUE_NAME: weather_queue
+      TZ: America/Sao_Paulo
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      python-api:
+        condition: service_started
+      nest-api:
+        condition: service_healthy
+    networks:
+      - app-net
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "5173:80"
+    networks:
+      - app-net
+
+volumes:
+  mongo-data:
+
+networks:
+  app-net:
+    driver: bridge
