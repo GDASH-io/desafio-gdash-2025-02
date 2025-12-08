@@ -1,0 +1,20 @@
+# Etapa 1: Usar a imagem base do Node.js
+FROM node:20-alpine
+
+# Definir o diretório de trabalho no contêiner
+WORKDIR /app
+
+# Copiar o package.json e package-lock.json para instalar as dependências
+COPY package.json package-lock.json ./
+
+# Instalar as dependências
+RUN npm install
+
+# Copiar o restante do projeto para dentro do contêiner
+COPY . .
+
+# Expor a porta padrão do Vite (5173)
+EXPOSE 8081
+
+# Rodar o Vite em modo de desenvolvimento
+CMD ["npm", "run", "prod"]

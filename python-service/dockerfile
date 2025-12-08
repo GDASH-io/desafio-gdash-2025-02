@@ -1,0 +1,17 @@
+# Usar uma imagem base do Python
+FROM python:3.9-slim
+
+# Definir o diretório de trabalho dentro do container
+WORKDIR /app
+
+# Copiar o arquivo requirements.txt para dentro do container
+COPY requirements.txt /app/
+
+# Instalar as dependências listadas no requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copiar todo o código do projeto para dentro do container
+COPY . /app/
+
+# Definir o comando para rodar o script principal (por exemplo, script_coleta.py)
+CMD ["python", "main.py"]

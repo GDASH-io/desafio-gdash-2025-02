@@ -1,0 +1,21 @@
+FROM golang:1.22 AS builder
+
+WORKDIR /app
+
+# Copia go.mod primeiro
+COPY go.mod ./
+RUN go mod download
+
+# Copia o resto do projeto
+COPY . .
+
+# Instala dependências necessárias
+RUN go get github.com/rabbitmq/amqp091-go
+
+# Compila
+RUN CGO_ENABLED=0 GOOS=linux go build -o app .
+
+FROM alpine:3.18
+WORKDIR /app
+COPY --from=builder /app/app /app/app
+CMD ["/app/app"]
