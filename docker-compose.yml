@@ -1,0 +1,107 @@
+services:
+  database:
+    image: mongo:6.0
+    container_name: app_mongo
+    restart: unless-stopped
+    ports:
+      - "${MONGO_PORT}:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASS}
+    volumes:
+      - mongo_data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    container_name: app_redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT}:6379"
+    volumes:
+      - redis_data:/data
+
+  backend:
+    build: ./backend
+    container_name: app_backend
+    restart: unless-stopped
+    ports:
+      - "${BACKEND_PORT}:3000"
+    depends_on:
+      - database
+      - redis
+    environment:
+      MONGO_URI: "mongodb://${MONGO_USER}:${MONGO_PASS}@${MONGO_HOST}:${MONGO_PORT}/${MONGO_DB}?authSource=admin"
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
+      PORT: ${BACKEND_PORT}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      GEMINI_MOCK: ${GEMINI_MOCK:-false}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:-dev-secret}
+    volumes:
+      - ./backend:/usr/src/app
+      - backend_node_modules:/usr/src/app/node_modules
+    command: ["npm", "run", "start:dev"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "try{require('http').get('http://localhost:3000',res=>process.exit(0)).on('error',()=>process.exit(1))}catch(e){process.exit(1)}"]
+      interval: 5s
+      timeout: 2s
+      retries: 20
+      start_period: 10s
+
+  frontend_dev:
+    image: node:20-alpine
+    container_name: app_frontend_dev
+    restart: unless-stopped
+    working_dir: /usr/src/app
+    ports:
+      - "${FRONTEND_PORT}:5173"
+    depends_on:
+      - backend
+    environment:
+      VITE_API_URL: ${VITE_API_URL}
+    volumes:
+      - ./frontend:/usr/src/app
+      - frontend_node_modules:/usr/src/app/node_modules
+    command: ["sh", "-c", "if [ ! -d node_modules ] || [ -z \"$(ls -A node_modules)\" ]; then npm install; fi; npm run dev"]
+
+  worker:
+    build: ./worker
+    container_name: app_worker
+    restart: unless-stopped
+    depends_on:
+      - redis
+      - backend
+    environment:
+      REDIS_ADDR: ${REDIS_HOST}:${REDIS_PORT}
+      QUEUE_KEY: ${REDIS_QUEUE_KEY}
+      MONGO_URI: "mongodb://${MONGO_USER}:${MONGO_PASS}@${MONGO_HOST}:${MONGO_PORT}/${MONGO_DB}?authSource=admin"
+      API_URL: ${INTERNAL_API_URL}
+      WAIT_FOR_BACKEND: ${WAIT_FOR_BACKEND:-true}
+    # For development you can uncomment mounts below and run a go dev container instead
+    # volumes:
+    #   - ./worker:/app
+    #   - worker_bin:/app/bin
+    # command: ["sh", "-c", "go run main.go"]
+
+  collector:
+    build: ./collector
+    container_name: app_collector
+    depends_on:
+      - redis
+    environment:
+      API_URL: ${INTERNAL_API_URL}
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
+      QUEUE_KEY: ${REDIS_QUEUE_KEY}
+      EXTERNAL_API: ${OPEN_METEO_API}
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./collector:/app
+    command: ["python", "-u", "main.py"]
+
+volumes:
+  mongo_data:
+  redis_data:
+  backend_node_modules:
+  frontend_node_modules:
