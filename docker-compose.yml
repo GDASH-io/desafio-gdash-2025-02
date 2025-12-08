@@ -1,0 +1,56 @@
+version: "3.9"
+
+services:
+  mongo:
+    image: mongo:6
+    container_name: mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672" # painel
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+
+  backend:
+    build: ./backend
+    container_name: backend
+    env_file: .env
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mongo
+
+  go-worker:
+    build: ./go-worker
+    container_name: go-worker
+    env_file: .env
+    depends_on:
+      - rabbitmq
+      - backend
+
+  python-worker:
+    build: ./python-worker
+    container_name: python-worker
+    env_file: .env
+    depends_on:
+      - rabbitmq
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    env_file: .env
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  mongo-data:
