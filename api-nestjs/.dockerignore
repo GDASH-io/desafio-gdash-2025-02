@@ -1,0 +1,10 @@
+node_modules
+dist
+npm-debug.log
+.env
+.git
+.gitignore
+README.md
+test
+*.spec.ts
+*.e2e-spec.ts
