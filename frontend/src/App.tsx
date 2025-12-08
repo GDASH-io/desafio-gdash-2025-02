@@ -1,20 +1,25 @@
-import { Routes, Route } from 'react-router-dom'
-import Home from './pages/Home'
-import SignIn from './pages/SignIn'
-import SignUp from './pages/SignUp'
-import Dashboard from './pages/Dashboard'
-import Insights from './pages/Insights'
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import HomePage from "./pages/HomePage";
+import InsightsPage from "./pages/InsightsPage";
+import { ProtectedLayout } from "./components/ProtectedLayout";
+import LoginPage from "./pages/LoginPage";
+import { UsersPage } from "./pages/UserPage";
+import ExplorePage from "./pages/ExplorePage";
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/signin" element={<SignIn />} />
-      <Route path="/signup" element={<SignUp />} />
-      <Route path="/dashboard" element={<Dashboard />} />
-      <Route path="/insights" element={<Insights />} />
-    </Routes>
-  )
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={ <ProtectedLayout><HomePage /> </ProtectedLayout>} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/insights" element={ <ProtectedLayout><InsightsPage /> </ProtectedLayout>} />
+        <Route path="/users" element={ <ProtectedLayout><UsersPage /> </ProtectedLayout>} />
+        <Route path="/explore" element={<ExplorePage />} />
+      </Routes>
+
+    </BrowserRouter>
+    
+  );
 }
 
-export default App
+export default App;
