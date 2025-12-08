@@ -1,0 +1,52 @@
+version: "3.9"
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    environment:
+      - VITE_API_URL=http://localhost:3000
+
+  backend:
+    build: ./backend
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./backend/.env
+    depends_on:
+      - mongodb
+
+  go-worker:
+    build: ./go-worker
+    depends_on:
+      - backend
+      - mongodb
+    environment:
+      BACKEND_URL: http://backend:3000
+      MONGO_URI: mongodb://admin:admin@mongodb:27017/weather?authSource=admin
+
+  python-collector:
+    build: ./python-collector
+    depends_on:
+      - backend
+      - mongodb
+    environment:
+      BACKEND_URL: http://backend:3000
+      MONGO_URI: mongodb://admin:admin@mongodb:27017/weather?authSource=admin
+
+  mongodb:
+    image: mongo:6
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin
+      MONGO_INITDB_DATABASE: weather
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  mongo-data:
