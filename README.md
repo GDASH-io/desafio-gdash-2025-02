@@ -32,7 +32,6 @@ Geração de Insights via IA (Gemini / Groq / OpenAI)
 ### Backend (API)
 - NestJS (TypeScript)
 - MongoDB + Mongoose
-- Swagger
 - Autenticação JWT
 - Exportação CSV/XLSX
 
@@ -104,6 +103,10 @@ Geração de Insights via IA (Gemini / Groq / OpenAI)
 
 ### 1. Configurar `.env`
 
+## frontend
+
+criar .env vazio
+
 ## python-api
 
 ```
@@ -123,6 +126,9 @@ LOG_LEVEL=INFO
 ```
 
 ## nest-api
+
+gerar api Key do google 
+https://aistudio.google.com/
 
 ```
 NODE_ENV=development
@@ -145,7 +151,7 @@ RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
 RABBITMQ_QUEUE=weather_queue
 
 # NestJS API
-NEST_API_URL=http://nest-api:3000/api/weather/logs
+NEST_API_URL=http://nest-api:3001/api/weather/logs
 
 # Logging level
 LOG_LEVEL=debug
@@ -166,7 +172,6 @@ docker compose up --build
 |--------|-----|
 | NestJS API | http://localhost:3001/api |
 | Dashboard Frontend dev| http://localhost:5173 |
-| Dashboard Frontend prod| http://localhost:3333 |
 | RabbitMQ UI | http://localhost:15672 |
 | Mongo Express | http://localhost:27017 |
 
