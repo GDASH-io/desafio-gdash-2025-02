@@ -1,0 +1,14 @@
+# Node / frontend
+frontend/node_modules/
+frontend/.pnpm/
+frontend/dist/
+frontend/build/
+
+# Backend
+backend/node_modules/
+backend/.venv/
+backend/dist/
+
+# Outros
+*.log
+.DS_Store
