@@ -1,0 +1,88 @@
+services:
+  # ----------------------
+  # MongoDB
+  # ----------------------
+  mongo:
+    image: mongo:7
+    container_name: mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: gdash
+    networks:
+      - appnet
+
+  # ----------------------
+  # RabbitMQ
+  # ----------------------
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    restart: always
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - appnet
+
+  # ----------------------
+  # Producer (Python collector)
+  # ----------------------
+  producer:
+    build: ./Python
+    container_name: producer
+    restart: always
+    depends_on:
+      rabbitmq:
+        condition: service_started
+    env_file:
+      - ./Python/.env
+    ports:
+      - "8001:8001"
+    networks:
+      - appnet
+
+  # ----------------------
+  # Worker Go
+  # ----------------------
+  go_worker:
+    build: ./go_worker
+    container_name: go_worker
+    restart: always
+    depends_on:
+      rabbitmq:
+        condition: service_started # Alterado para service_started, se não houver healthcheck
+      nest_api:
+        condition: service_started # Alterado para service_started, se não houver healthcheck
+    env_file:
+      - ./go_worker/.env
+    networks:
+      - appnet
+
+  # ----------------------
+  # NestJS API
+  # ----------------------
+  nest_api:
+    build: ./Back-end/desafio-gdash
+    container_name: nest_api
+    restart: always
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./Back-end/desafio-gdash/.env
+    depends_on:
+      mongo:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+    networks:
+      - appnet
+
+
+# ----------------------
+# Networks
+# ----------------------
+networks:
+  appnet:
+    driver: bridge
