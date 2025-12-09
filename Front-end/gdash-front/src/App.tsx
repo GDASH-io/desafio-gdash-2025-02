@@ -14,7 +14,7 @@ import Profile from './pages/Users/Profile'
 
 function AppContent() {
   const location = useLocation()
-  const showNavFooter = ['/dashboard', '/explorer', '/insights'].includes(location.pathname)
+  const showNavFooter = ['/dashboard', '/profile', '/insights', '/explorer'].includes(location.pathname)
 
   return (
     <>
@@ -23,6 +23,7 @@ function AppContent() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/exporer" element={<Explorer />} />
 
         <Route
           path="/perfil"

@@ -54,7 +54,7 @@ export default function Profile() {
     if (!isNaN(Number(search))) {
       try {
         await buscar(
-          `/users/${search}`,
+          `/api/users/${search}`,
           (data: any) => {
             setForm({
               id: data.id,
@@ -74,7 +74,7 @@ export default function Profile() {
     // Buscar por nome usando /all e filtrando localmente
     try {
       await buscar(
-        `/users/all`,
+        `/api/users/all`,
         (lista: any[]) => {
           const filtrado = lista.find((u) =>
             u.name.toLowerCase().includes(search.toLowerCase())
@@ -101,7 +101,7 @@ export default function Profile() {
 
   async function salvar() {
     try {
-      await atualizar(`/users/update/${form.id}`, form, () => {}, {
+      await atualizar(`/api/users/update/${form.id}`, form, () => {}, {
         headers: { Authorization: usuario.token }
       });
 
