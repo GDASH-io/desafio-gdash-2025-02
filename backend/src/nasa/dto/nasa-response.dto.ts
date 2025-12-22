@@ -61,7 +61,6 @@ export class NasaAsteroid {
    close_approach_data: CloseApproachData[];
 }
 
-// DTO de Resposta Principal
 export class NasaResponseDto {
    @ApiProperty({ type: [NasaAsteroid] })
    near_earth_objects: NasaAsteroid[];
