@@ -5,19 +5,30 @@ import {
    CardFooter,
    CardHeader,
    CardTitle,
-} from '@/components/ui/card.tsx';
-import { Badge } from '@/components/ui/badge.tsx';
-import { AlertTriangle } from 'lucide-react';
+} from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { AlertTriangle, HelpCircle } from 'lucide-react';
 
 export function AsteroidCard({ asteroid }: { asteroid: Asteroid }) {
+   const approachData = asteroid.close_approach_data?.[0];
+
    const formatKm = (val: number) =>
       val.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' km';
 
-   const formatSpeed = (val: string) =>
-      parseFloat(val).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) +
-      ' km/h';
+   const formatSpeed = (val: string | undefined) => {
+      if (!val) return '---';
+      return (
+         parseFloat(val).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) +
+         ' km/h'
+      );
+   };
+
+   const formatDate = (val: string | undefined) => {
+      return val || '---';
+   }
 
    const name = asteroid.name.replace(/[()]/g, '');
+
    return (
       <Card className="hover:shadow-lg transition-shadow border-slate-200 flex flex-col justify-between">
          <CardHeader className="pb-2">
@@ -54,21 +65,29 @@ export function AsteroidCard({ asteroid }: { asteroid: Asteroid }) {
                   )}
                </span>
             </div>
-            <div className="flex justify-between border-b border-slate-100 pb-2">
-               <span>Aproximação:</span>
-               <span className="font-semibold text-slate-800">
-                  {asteroid.close_approach_data[0]?.close_approach_date}
-               </span>
-            </div>
-            <div className="flex justify-between">
-               <span>Velocidade:</span>
-               <span className="font-semibold text-slate-800">
-                  {formatSpeed(
-                     asteroid.close_approach_data[0]?.relative_velocity
-                        .kilometers_per_hour,
-                  )}
-               </span>
-            </div>
+
+            {/* Renderização Condicional para dados de aproximação */}
+            {approachData ? (
+               <>
+                  <div className="flex justify-between border-b border-slate-100 pb-2">
+                     <span>Aproximação:</span>
+                     <span className="font-semibold text-slate-800">
+                        {formatDate(approachData.close_approach_date)}
+                     </span>
+                  </div>
+                  <div className="flex justify-between">
+                     <span>Velocidade:</span>
+                     <span className="font-semibold text-slate-800">
+                        {formatSpeed(approachData.relative_velocity.kilometers_per_hour)}
+                     </span>
+                  </div>
+               </>
+            ) : (
+               <div className="flex items-center justify-center py-4 bg-slate-50 rounded-md text-slate-400 text-xs gap-2">
+                  <HelpCircle className="h-4 w-4" />
+                  Sem previsão de aproximação
+               </div>
+            )}
          </CardContent>
 
          <CardFooter className="pt-0 text-xs text-slate-400 justify-end">
