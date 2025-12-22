@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { NasaResponse } from '@/types/Nasa';
+import type {NasaResponse} from '@/types/NasaResponse';
 
 const API_URL = 'http://localhost:3000/nasa';
 
