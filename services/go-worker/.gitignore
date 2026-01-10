@@ -1,0 +1,25 @@
+### Go ###
+# Build/Executable Files
+*.exe
+*.test
+*.prof
+
+# Go Environment and Cache
+.cache/
+
+# Modules
+vendor/
+
+# IDEs / SO 
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Envs
+.env
+.env.development.local
+.env.test.local
+.env.production.local
+.env.local

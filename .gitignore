@@ -1,0 +1,16 @@
+## Docker ##
+docker-compose.override.yml
+
+# IDEs / SO 
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Envs
+.env
+.env.development.local
+.env.test.local
+.env.production.local
+.env.local
