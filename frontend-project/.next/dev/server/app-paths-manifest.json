@@ -1,0 +1,10 @@
+{
+  "/(auth)/sign-in/page": "app/(auth)/sign-in/page.js",
+  "/(auth)/sign-up/page": "app/(auth)/sign-up/page.js",
+  "/(dashboard)/chatIA/page": "app/(dashboard)/chatIA/page.js",
+  "/(dashboard)/dashboard/page": "app/(dashboard)/dashboard/page.js",
+  "/(dashboard)/explore/[id]/page": "app/(dashboard)/explore/[id]/page.js",
+  "/(dashboard)/explore/page": "app/(dashboard)/explore/page.js",
+  "/(dashboard)/profile/page": "app/(dashboard)/profile/page.js",
+  "/page": "app/page.js"
+}
