@@ -5,17 +5,20 @@ export type WeatherLogDocument = HydratedDocument<WeatherLog>;
 
 @Schema({ timestamps: true })
 export class WeatherLog {
-  @Prop({ required: true })
-  temperature: number;
+  @Prop({ required: false })
+  nodeId?: string;
 
   @Prop({ required: true })
-  humidity: number;
+  temperature!: number;
 
   @Prop({ required: true })
-  wind_speed: number;
+  humidity!: number;
 
   @Prop({ required: true })
-  timestamp: string;
+  wind_speed!: number;
+
+  @Prop({ required: true })
+  timestamp!: string;
 }
 
 export const WeatherLogSchema = SchemaFactory.createForClass(WeatherLog);

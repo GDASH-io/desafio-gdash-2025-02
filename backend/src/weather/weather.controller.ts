@@ -1,11 +1,18 @@
-import { Body, Controller, Get, Post, Res, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  Query,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Response } from 'express';
 import { CreateWeatherLogDto } from './dto/create-weather-log.dto';
 import { WeatherService } from './weather.service';
 
 @Controller('weather')
-@UseGuards(AuthGuard('jwt'))
 export class WeatherController {
   constructor(private readonly service: WeatherService) {}
 
@@ -14,11 +21,13 @@ export class WeatherController {
     return this.service.create(createWeatherLogDto);
   }
 
+  @UseGuards(AuthGuard('jwt'))
   @Get('logs')
-  findAll() {
-    return this.service.findAll();
+  findAll(@Query('search') search?: string) {
+    return this.service.findAll(search);
   }
 
+  @UseGuards(AuthGuard('jwt'))
   @Get('export/csv')
   async exportCsv(@Res() res: Response) {
     const csv = await this.service.generateCsv();
@@ -28,6 +37,7 @@ export class WeatherController {
     res.send(csv);
   }
 
+  @UseGuards(AuthGuard('jwt'))
   @Get('export/xlsx')
   async exportXlsx(@Res() res: Response) {
     const buffer = await this.service.generateXlsx();
@@ -40,8 +50,9 @@ export class WeatherController {
     res.send(buffer);
   }
 
+  @UseGuards(AuthGuard('jwt'))
   @Get('insights')
-  getInsights() {
-    return this.service.generateInsights();
+  getInsights(@Query('search') search?: string) {
+    return this.service.generateInsights(search);
   }
 }

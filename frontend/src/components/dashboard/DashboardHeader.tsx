@@ -1,73 +1,132 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useEffect, useState, type ReactNode } from "react";
-import { getUserProfile, type UserProfile } from "../../services/api";
+import { Bell, Download, Settings, TableProperties } from "lucide-react";
+import type { ChangeEvent, ReactNode } from "react";
 
 type DashboardHeaderProps = {
-  title?: ReactNode;
+  title: ReactNode;
   subtitle?: string;
+  showExport?: boolean;
+  statusLabel?: string;
+  searchValue?: string;
+  onSearchChange?: (e: ChangeEvent<HTMLInputElement>) => void;
 };
 
-export function DashboardHeader({ title, subtitle }: DashboardHeaderProps) {
-  const [user, setUser] = useState<UserProfile | null>(null);
-
-  useEffect(() => {
-    getUserProfile()
-      .then((data) => setUser(data))
-      .catch((error) => console.error("Erro ao carregar perfil", error));
-  }, []);
-
-  const getInitials = (name: string) => {
-    if (!name) return "U";
-
-    return name
-      .split(" ")
-      .map((n) => n[0])
-      .slice(0, 2)
-      .join("")
-      .toUpperCase();
-  };
-
-  const safeName = user?.name || "User";
-
+export function DashboardHeader({
+  title,
+  subtitle,
+  showExport = true,
+  statusLabel = "Status: Operational",
+  searchValue = "",
+  onSearchChange,
+}: DashboardHeaderProps) {
   return (
-    <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
-      <div>
-        {title ? (
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            {title}
-          </h1>
+    <>
+      <header
+        className="
+          flex justify-between items-center h-16
+          fixed top-0 right-0 left-72 z-50
+          px-8
+          border-b
+        "
+        style={{
+          background: "rgba(11, 19, 38, 0.90)",
+          backdropFilter: "blur(16px)",
+          borderColor: "rgba(255,255,255,0.06)",
+          boxShadow: "0 4px 24px rgba(0,0,0,0.3)",
+        }}
+      >
+        {onSearchChange ? (
+          <div className="relative">
+            <svg
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.8}
+              viewBox="0 0 24 24"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.35-4.35" />
+            </svg>
+            <input
+              placeholder="Search location or node..."
+              value={searchValue}
+              onChange={onSearchChange}
+              className="
+                w-64 pl-10 pr-4 py-2 text-xs rounded-lg
+                text-on-surface-variant placeholder:text-on-surface-variant
+                border-none outline-none
+                transition-all
+                focus:ring-1 focus:ring-primary
+              "
+              style={{ background: "#171f33" }}
+            />
+          </div>
         ) : (
-          <h1 className="text-2xl font-bold text-white tracking-tight">
-            Visão Geral
-          </h1>
+          <div />
         )}
 
-        <p className="text-sm text-dashboard-muted">
-          {subtitle || "Monitoramento em tempo real"}
-        </p>
-      </div>
-
-      <div className="flex items-center gap-4 self-end md:self-auto">
-        <div className="bg-dashboard-card px-4 py-2 rounded-2xl flex items-center gap-3 border border-white/5 shadow-sm hover:bg-white/5 transition-colors cursor-pointer">
-          <div className="hidden md:flex flex-col items-end justify-center mr-1">
-            <p className="text-sm font-bold text-white leading-tight capitalize">
-              {user?.name || "Carregando..."}
-            </p>
-            <p className="text-xs text-dashboard-muted">
-              {user?.email || "..."}
-            </p>
-          </div>
-
-          <Avatar className="h-10 w-10 border-2 border-dashboard-highlight">
-            <AvatarImage
-              src={`https://ui-avatars.com/api/?name=${safeName}&background=50E3C2&color=151C2F`}
-            />
-            <AvatarFallback className="bg-dashboard-highlight text-dashboard-card font-bold">
-              {getInitials(safeName)}
-            </AvatarFallback>
-          </Avatar>
+        <div className="flex items-center gap-2">
+          <button
+            className="p-2 rounded-full text-on-surface-variant hover:text-on-surface transition-colors"
+            style={{ background: "transparent" }}
+            aria-label="Notifications"
+          >
+            <Bell className="h-5 w-5" strokeWidth={1.8} />
+          </button>
+          <button
+            className="p-2 rounded-full text-on-surface-variant hover:text-on-surface transition-colors"
+            aria-label="Settings"
+          >
+            <Settings className="h-5 w-5" strokeWidth={1.8} />
+          </button>
         </div>
+      </header>
+
+      <div className="flex justify-between items-end pt-16 mb-10">
+        <div>
+          <p className="text-primary text-xs font-bold uppercase tracking-widest mb-1">
+            {statusLabel}
+          </p>
+          <h1
+            className="text-3xl font-extrabold text-on-surface tracking-tight"
+            style={{ fontFamily: "Plus Jakarta Sans, sans-serif" }}
+          >
+            {title}
+          </h1>
+          {subtitle && (
+            <p className="mt-1 text-sm text-on-surface-variant">{subtitle}</p>
+          )}
+        </div>
+
+        {showExport && (
+          <div className="flex gap-3">
+            <button
+              className="
+                flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium
+                text-on-surface hover:bg-surface-container-high
+                transition-all
+              "
+              style={{ border: "1px solid rgba(60,74,70,0.30)" }}
+            >
+              <Download className="h-4 w-4" strokeWidth={1.8} />
+              Baixar CSV
+            </button>
+
+            <button
+              className="
+                flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold
+                text-on-primary active:scale-95 transition-all
+              "
+              style={{
+                background: "linear-gradient(135deg, #57f1db, #2dd4bf)",
+                boxShadow: "0 8px 24px rgba(87,241,219,0.15)",
+              }}
+            >
+              <TableProperties className="h-4 w-4" strokeWidth={2} />
+              Export Excel
+            </button>
+          </div>
+        )}
       </div>
-    </header>
+    </>
   );
 }

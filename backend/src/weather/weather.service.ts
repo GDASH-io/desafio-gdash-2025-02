@@ -14,11 +14,13 @@ import * as ExcelJS from 'exceljs';
 
 @Injectable()
 export class WeatherService {
-  private genAI: GoogleGenerativeAI;
+  private genAI: GoogleGenerativeAI | null = null;
   private readonly logger = new Logger(WeatherService.name);
 
-  private lastInsight: WeatherInsightsDto | null = null;
-  private lastInsightTime: number = 0;
+  private insightsCache = new Map<
+    string,
+    { data: WeatherInsightsDto; time: number }
+  >();
   private readonly CACHE_TTL = 5 * 60 * 1000;
 
   constructor(
@@ -28,9 +30,9 @@ export class WeatherService {
   ) {
     const apiKey = this.configService.get<string>('GEMINI_API_KEY');
     if (!apiKey) {
-      this.logger.error('❌ Chave GEMINI_API_KEY não encontrada no .env!');
+      this.logger.error('GEMINI_API_KEY não encontrada no .env!');
     } else {
-      this.logger.log('✅ Chave Gemini carregada com sucesso.');
+      this.logger.log('Chave Gemini carregada com sucesso.');
       this.genAI = new GoogleGenerativeAI(apiKey);
     }
   }
@@ -40,31 +42,33 @@ export class WeatherService {
     return createdLog.save();
   }
 
-  async findAll(): Promise<WeatherLog[]> {
-    return this.weatherModel.find().sort({ createdAt: -1 }).exec();
+  async findAll(search?: string): Promise<WeatherLog[]> {
+    const filter = {};
+    if (search) {
+      filter['nodeId'] = { $regex: new RegExp(search, 'i') };
+    }
+    return this.weatherModel.find(filter).sort({ _id: -1 }).limit(50).exec();
   }
 
   async generateCsv(): Promise<string> {
     const logs = await this.findAll();
-
-    let csv = 'Data/Hora,Temperatura (C),Umidade (%),Vento (km/h)\n';
+    let csv = 'Data/Hora,Node ID,Temperatura (C),Umidade (%),Vento (km/h)\n';
 
     logs.forEach((log) => {
       const date = new Date(log.timestamp).toLocaleString('pt-BR');
-      csv += `${date},${log.temperature},${log.humidity},${log.wind_speed}\n`;
+      csv += `${date},${log.nodeId || 'N/A'},${log.temperature},${log.humidity},${log.wind_speed}\n`;
     });
-
     return csv;
   }
 
   async generateXlsx(): Promise<Buffer> {
     const logs = await this.findAll();
-
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet('Dados Climáticos');
 
     worksheet.columns = [
       { header: 'Data/Hora', key: 'timestamp', width: 25 },
+      { header: 'Node ID', key: 'nodeId', width: 20 },
       { header: 'Temperatura (°C)', key: 'temperature', width: 15 },
       { header: 'Umidade (%)', key: 'humidity', width: 15 },
       { header: 'Vento (km/h)', key: 'wind_speed', width: 15 },
@@ -73,6 +77,7 @@ export class WeatherService {
     logs.forEach((log) => {
       worksheet.addRow({
         timestamp: new Date(log.timestamp).toLocaleString('pt-BR'),
+        nodeId: log.nodeId || 'N/A',
         temperature: log.temperature,
         humidity: log.humidity,
         wind_speed: log.wind_speed,
@@ -83,34 +88,50 @@ export class WeatherService {
     return Buffer.from(buffer);
   }
 
-  async generateInsights(): Promise<WeatherInsightsDto> {
+  async generateInsights(search?: string): Promise<WeatherInsightsDto> {
+    const cacheKey = search ? search.toLowerCase() : 'global';
     const now = Date.now();
-    if (this.lastInsight && now - this.lastInsightTime < this.CACHE_TTL) {
-      this.logger.log('🔄 Retornando insight do cache (economizando API)');
-      return this.lastInsight;
+    const cached = this.insightsCache.get(cacheKey);
+
+    if (cached && now - cached.time < this.CACHE_TTL) {
+      this.logger.log(`Retornando insight do cache para: ${cacheKey}`);
+      return cached.data;
     }
 
+    const filter = search
+      ? { nodeId: { $regex: new RegExp(search, 'i') } }
+      : {};
+
     const logs = await this.weatherModel
-      .find()
-      .sort({ createdAt: -1 })
+      .find(filter)
+      .sort({ _id: -1 })
       .limit(20)
       .exec();
-    if (logs.length === 0)
-      return { summary: 'Sem dados.', trend: 'stable', averageTemp: 0 };
+
+    if (logs.length === 0) {
+      return {
+        summary: `Awaiting telemetry data for ${search || 'this region'}. No active nodes detected.`,
+        trend: 'stable',
+        averageTemp: 0,
+      };
+    }
 
     const current = logs[0];
     const totalTemp = logs.reduce((acc, log) => acc + log.temperature, 0);
     const avgTemp = parseFloat((totalTemp / logs.length).toFixed(1));
+    const locationName = search || 'Global Operations';
 
     let result: WeatherInsightsDto;
 
     if (this.genAI) {
       try {
-        result = await this.generateGeminiInsights(logs, current, avgTemp);
-
-        this.lastInsight = result;
-        this.lastInsightTime = now;
-
+        result = await this.generateGeminiInsights(
+          logs,
+          current,
+          avgTemp,
+          locationName,
+        );
+        this.insightsCache.set(cacheKey, { data: result, time: now });
         return result;
       } catch (error) {
         this.logger.error(
@@ -120,24 +141,29 @@ export class WeatherService {
       }
     }
 
-    return this.generateHeuristicInsights(logs, current, avgTemp);
+    return this.generateHeuristicInsights(logs, current, avgTemp, locationName);
   }
+
   private async generateGeminiInsights(
     logs: WeatherLog[],
     current: WeatherLog,
     avgTemp: number,
+    locationName: string,
   ): Promise<WeatherInsightsDto> {
-    const model = this.genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
+    const model = this.genAI!.getGenerativeModel({ model: 'gemini-2.0-flash' });
 
     const prompt = `
-      Atue como um meteorologista. Analise estes dados do Rio de Janeiro:
-      - Atual: ${current.temperature}°C, ${current.humidity}% humidade, vento ${current.wind_speed}km/h.
-      - Média recente: ${avgTemp}°C.
+      Act as a Senior Operations Analyst for an industrial B2B dashboard. 
+      Analyze the current telemetry data for the location/node: "${locationName}".
       
-      Retorne APENAS um JSON (sem crases ou markdown) neste formato:
+      Data context:
+      - Current: ${current.temperature}°C, ${current.humidity}% humidity, wind ${current.wind_speed}km/h.
+      - Recent Average: ${avgTemp}°C.
+      
+      Return ONLY a JSON (without markdown or backticks) in this exact format:
       {
-        "summary": "Frase curta sobre o clima atual.",
-        "alert": "Alerta curto se perigoso, ou null."
+        "summary": "A professional, 2-sentence summary of the thermal patterns and operational status.",
+        "alert": "A short warning if parameters are critical (e.g., 'High wind threshold exceeded'), or null if everything is stable."
       }
     `;
 
@@ -159,7 +185,7 @@ export class WeatherService {
     return {
       summary: json.summary,
       trend: trend,
-      alert: json.alert,
+      alert: json.alert || undefined,
       averageTemp: avgTemp,
     };
   }
@@ -168,24 +194,20 @@ export class WeatherService {
     logs: WeatherLog[],
     current: WeatherLog,
     avgTemp: number,
+    locationName: string,
   ): WeatherInsightsDto {
     const previous = logs[logs.length - 1];
     let trend: 'up' | 'down' | 'stable' = 'stable';
-    let trendText = 'estável';
-    if (current.temperature > previous.temperature + 0.5) {
-      trend = 'up';
-      trendText = 'a subir';
-    } else if (current.temperature < previous.temperature - 0.5) {
-      trend = 'down';
-      trendText = 'a descer';
-    }
+
+    if (current.temperature > previous.temperature + 0.5) trend = 'up';
+    else if (current.temperature < previous.temperature - 0.5) trend = 'down';
 
     let alert: string | undefined = undefined;
-    if (current.wind_speed > 20) alert = '⚠️ Ventos fortes!';
-    else if (current.temperature > 35) alert = '⚠️ Calor extremo!';
+    if (current.wind_speed > 20) alert = 'High wind speeds detected.';
+    else if (current.temperature > 35) alert = 'Critical thermal levels.';
 
     return {
-      summary: `Temperatura de ${current.temperature}°C e ${trendText}. Média ${avgTemp}°C. (Modo Offline)`,
+      summary: `Node ${locationName} operating with ${current.temperature}°C. Thermal trend is ${trend}. Historical average: ${avgTemp}°C. (Fallback Mode)`,
       trend,
       alert,
       averageTemp: avgTemp,

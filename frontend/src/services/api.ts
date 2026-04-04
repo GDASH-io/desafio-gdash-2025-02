@@ -14,6 +14,7 @@ api.interceptors.request.use((config) => {
 
 export interface WeatherLog {
   _id: string;
+  nodeId?: string;
   temperature: number;
   humidity: number;
   wind_speed: number;
@@ -55,19 +56,25 @@ export interface UserProfile {
   email: string;
 }
 
-export const getWeatherLogs = async (): Promise<WeatherLog[]> => {
-  const response = await api.get<WeatherLog[]>("/weather/logs");
+export const getWeatherLogs = async (
+  search?: string,
+): Promise<WeatherLog[]> => {
+  const response = await api.get<WeatherLog[]>("/weather/logs", {
+    params: search ? { search } : {},
+  });
   return response.data;
 };
 
-export const getInsights = async (): Promise<WeatherInsight> => {
-  const response = await api.get<WeatherInsight>("/weather/insights");
+export const getInsights = async (search?: string): Promise<WeatherInsight> => {
+  const response = await api.get<WeatherInsight>("/weather/insights", {
+    params: search ? { search } : {},
+  });
   return response.data;
 };
 
 export const getSpacexLaunches = async (
   page = 1,
-  limit = 10
+  limit = 10,
 ): Promise<SpacexResponse> => {
   const response = await api.get<SpacexResponse>("/spacex/launches", {
     params: { page, limit },

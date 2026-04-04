@@ -1,13 +1,45 @@
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import axios from "axios";
-import { Loader2, LogIn } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 interface Props {
   onSwitchMode: () => void;
+}
+
+function ObsInput({
+  label,
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement> & { label: string }) {
+  const [focused, setFocused] = useState(false);
+  return (
+    <div className="space-y-1.5">
+      <label
+        className="text-[11px] font-bold uppercase tracking-widest"
+        style={{ color: "#bacac5" }}
+      >
+        {label}
+      </label>
+      <input
+        {...props}
+        onFocus={(e) => {
+          setFocused(true);
+          props.onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          props.onBlur?.(e);
+        }}
+        className="w-full h-12 px-4 text-sm rounded-lg outline-none transition-all"
+        style={{
+          background: "#0b1326",
+          border: `1px solid ${focused ? "#57f1db" : "rgba(60,74,70,0.40)"}`,
+          color: "#dae2fd",
+          boxShadow: focused ? "0 0 0 3px rgba(87,241,219,0.08)" : "none",
+        }}
+      />
+    </div>
+  );
 }
 
 export function SignupForm({ onSwitchMode }: Props) {
@@ -24,132 +56,147 @@ export function SignupForm({ onSwitchMode }: Props) {
     setLoading(true);
     setError("");
     setSuccessMsg("");
-
     try {
       await axios.post("http://localhost:3000/api/users", {
         name,
         email,
         password,
       });
-
       setSuccessMsg("Conta criada com sucesso! Entrando...");
-
       const loginResponse = await axios.post(
         "http://localhost:3000/api/auth/login",
-        {
-          email,
-          password,
-        }
+        { email, password },
       );
-
       const { access_token } = loginResponse.data;
       localStorage.setItem("token", access_token);
-
       setTimeout(() => navigate("/dashboard"), 1500);
     } catch (err: any) {
-      if (err.response?.status === 409) {
-        setError("Este email já está cadastrado.");
-      } else {
-        setError("Erro ao criar conta. Tente novamente.");
-      }
+      setError(
+        err.response?.status === 409
+          ? "Este email já está cadastrado."
+          : "Erro ao criar conta. Tente novamente.",
+      );
     } finally {
       if (!successMsg) setLoading(false);
     }
   };
 
   return (
-    <div className="w-full max-w-[450px] space-y-8 animate-in slide-in-from-right-8 duration-500">
-      <div className="text-center lg:text-left">
-        <h2 className="text-3xl font-bold text-[#151C2F]">Crie sua conta</h2>
-        <p className="text-gray-500 mt-2">Preencha os dados para começar.</p>
+    <div className="w-full space-y-8">
+      {/* Header */}
+      <div className="space-y-1">
+        <h2
+          className="text-3xl font-bold tracking-tight"
+          style={{
+            fontFamily: "Plus Jakarta Sans, sans-serif",
+            color: "#dae2fd",
+          }}
+        >
+          Crie seu <span style={{ color: "#57f1db" }}>acesso</span>
+        </h2>
+        <p className="text-sm font-medium" style={{ color: "#bacac5" }}>
+          Preencha os dados para começar.
+        </p>
       </div>
 
       <form onSubmit={handleSignup} className="space-y-5">
-        <div className="space-y-2">
-          <Label htmlFor="name" className="text-gray-700">
-            Nome Completo
-          </Label>
-          <Input
-            id="name"
-            type="text"
-            placeholder="Seu nome"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            className="h-12 bg-gray-50 border-gray-200 text-gray-900 focus-visible:ring-[#50E3C2]"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="email" className="text-gray-700">
-            Email Corporativo
-          </Label>
-          <Input
-            id="email"
-            type="email"
-            placeholder="usuario@gdash.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            className="h-12 bg-gray-50 border-gray-200 text-gray-900 focus-visible:ring-[#50E3C2]"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="password" className="text-gray-700">
-            Senha
-          </Label>
-          <Input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            className="h-12 bg-gray-50 border-gray-200 text-gray-900 focus-visible:ring-[#50E3C2]"
-          />
-        </div>
+        <ObsInput
+          label="Nome completo"
+          type="text"
+          placeholder="Seu nome"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+        />
+        <ObsInput
+          label="E-mail corporativo"
+          type="email"
+          placeholder="nome@vortex.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+        <ObsInput
+          label="Senha"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
 
         {error && (
-          <div className="p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm rounded">
+          <div
+            className="p-3 text-xs font-bold rounded-xl"
+            style={{
+              background: "rgba(255,180,171,0.10)",
+              border: "1px solid rgba(255,180,171,0.20)",
+              color: "#ffb4ab",
+            }}
+          >
             {error}
           </div>
         )}
 
         {successMsg && (
-          <div className="p-4 bg-green-50 border-l-4 border-green-500 text-green-700 text-sm rounded flex items-center gap-2">
-            <Loader2 className="h-4 w-4 animate-spin" /> {successMsg}
+          <div
+            className="p-3 text-xs font-bold rounded-xl flex items-center gap-2"
+            style={{
+              background: "rgba(87,241,219,0.08)",
+              border: "1px solid rgba(87,241,219,0.20)",
+              color: "#57f1db",
+            }}
+          >
+            <Loader2 className="h-4 w-4 animate-spin" />
+            {successMsg}
           </div>
         )}
 
-        <Button
+        <button
           type="submit"
-          className="w-full h-12 text-lg font-bold bg-[#50E3C2] hover:bg-[#42cfae] text-[#151C2F] shadow-lg shadow-[#50E3C2]/20 transition-all hover:scale-[1.01]"
           disabled={loading}
+          className="w-full h-12 text-sm font-bold rounded-lg flex items-center justify-center gap-2 active:scale-[0.98] transition-all group"
+          style={{
+            background: loading
+              ? "rgba(87,241,219,0.50)"
+              : "linear-gradient(135deg, #57f1db, #2dd4bf)",
+            color: "#003731",
+            boxShadow: "0 8px 24px rgba(87,241,219,0.15)",
+          }}
         >
           {loading ? (
-            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            "Criar Conta Grátis"
+            <>
+              Criar conta
+              <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+            </>
           )}
-        </Button>
+        </button>
       </form>
 
-      <div className="text-center text-sm text-gray-500 relative">
-        <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t border-gray-200" />
-        </div>
-        <span className="relative z-10 bg-white px-2 text-gray-500">
-          Já tem uma conta?
-        </span>
-      </div>
-
-      <Button
-        variant="outline"
-        onClick={onSwitchMode}
-        className="w-full h-12 border-2 font-bold bg-[#151C2F] cursor-pointer text-white border-[#151C2F] hover:bg-transparent hover:text-[#151C2F] hover:border-transparent flex items-center gap-2 justify-center transition-all"
+      {/* Footer */}
+      <div
+        className="pt-6 text-center"
+        style={{ borderTop: "1px solid rgba(60,74,70,0.20)" }}
       >
-        <LogIn className="h-4 w-4" /> Voltar para Login
-      </Button>
+        <p className="text-sm" style={{ color: "#bacac5" }}>
+          Já tem uma conta?{" "}
+          <button
+            type="button"
+            onClick={onSwitchMode}
+            className="font-bold transition-colors"
+            style={{ color: "#dae2fd" }}
+            onMouseEnter={(e) =>
+              ((e.currentTarget as HTMLButtonElement).style.color = "#57f1db")
+            }
+            onMouseLeave={(e) =>
+              ((e.currentTarget as HTMLButtonElement).style.color = "#dae2fd")
+            }
+          >
+            Voltar para login
+          </button>
+        </p>
+      </div>
     </div>
   );
 }

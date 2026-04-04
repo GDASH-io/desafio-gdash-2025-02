@@ -1,19 +1,23 @@
-import { IsNotEmpty, IsNumber, IsString } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreateWeatherLogDto {
-  @IsNotEmpty()
-  @IsNumber()
-  temperature: number;
+  @IsOptional()
+  @IsString()
+  nodeId?: string;
 
   @IsNotEmpty()
   @IsNumber()
-  humidity: number;
+  temperature!: number;
 
   @IsNotEmpty()
   @IsNumber()
-  wind_speed: number;
+  humidity!: number;
+
+  @IsNotEmpty()
+  @IsNumber()
+  wind_speed!: number;
 
   @IsNotEmpty()
   @IsString()
-  timestamp: string;
+  timestamp!: string;
 }

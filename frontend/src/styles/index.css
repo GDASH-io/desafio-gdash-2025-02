@@ -1,88 +1,258 @@
 @import "tailwindcss";
 @plugin "tailwindcss-animate";
 
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap");
+
 @layer base {
   :root {
-    /* --- Dark Mode --- */
-    
-    /* Fundo Azul Profundo (#151C2F) */
-    --background: 224 38% 13%;
-    --foreground: 0 0% 100%;
+    /* ============================================
+       THE DIGITAL OBSERVATORY — Design Tokens
+       ============================================ */
 
-    /* Cards Azul Marinho (#23304D) */
-    --card: 221 37% 22%;
-    --card-foreground: 0 0% 100%;
+    /* Surfaces */
+    --surface: 11 19% 10%; /* #0b1326 */
+    --surface-dim: 11 19% 10%;
+    --surface-container-lowest: 220 29% 8%; /* #060e20 */
+    --surface-container-low: 220 29% 14%; /* #131b2e */
+    --surface-container: 224 28% 16%; /* #171f33 */
+    --surface-container-high: 224 26% 19%; /* #222a3d */
+    --surface-container-highest: 224 24% 23%; /* #2d3449 */
+    --surface-variant: 224 24% 23%; /* #2d3449 */
+    --surface-bright: 222 22% 25%; /* #31394d */
 
-    /* Popovers (Menus flutuantes) */
-    --popover: 221 37% 22%;
-    --popover-foreground: 0 0% 100%;
+    /* On-Surface */
+    --on-surface: 228 90% 93%; /* #dae2fd */
+    --on-surface-variant: 168 18% 75%; /* #bacac5 */
+    --on-background: 228 90% 93%;
 
-    /* Primária: Verde Menta (#50E3C2) */
-    --primary: 166 72% 60%;
-    --primary-foreground: 221 37% 22%;
+    /* Primary — Mint/Teal */
+    --primary: 168 83% 65%; /* #57f1db */
+    --primary-container: 172 64% 50%; /* #2dd4bf */
+    --primary-fixed: 168 95% 70%; /* #62fae3 */
+    --primary-fixed-dim: 168 72% 55%; /* #3cddc7*/
+    --on-primary: 168 100% 19%; /* #003731 */
+    --surface-tint: 168 72% 55%;
 
-    --secondary: 217 33% 17%;
-    --secondary-foreground: 0 0% 100%;
+    /* Secondary */
+    --secondary: 170 40% 71%; /* #9cd1c6 */
+    --secondary-container: 170 50% 20%; /* #1a4f47 */
+    --on-secondary: 170 100% 11%;
+    --on-secondary-container: 170 30% 57%; /* #8bbfb5 */
 
-    --muted: 215 25% 27%;
-    --muted-foreground: 215 20% 65%;
+    /* Tertiary — Gold/Amber (AI Insights) */
+    --tertiary: 30 100% 83%; /* #ffd1aa */
+    --tertiary-container: 30 100% 66%; /* #ffac5a */
+    --on-tertiary: 30 100% 15%;
+    --on-tertiary-container: 30 100% 23%;
 
-    --accent: 166 72% 60%;
-    --accent-foreground: 221 37% 22%;
+    /* Outline */
+    --outline: 165 6% 56%; /* #859490 */
+    --outline-variant: 158 12% 26%; /* #3c4a46 */
 
-    --destructive: 0 62% 30%;
-    --destructive-foreground: 0 0% 100%;
+    /* Error */
+    --error: 8 100% 84%;
+    --error-container: 347 100% 29%;
 
-    --border: 217 33% 20%;
-    --input: 217 33% 20%;
-    --ring: 166 72% 60%;
+    /* Inverse */
+    --inverse-surface: 228 90% 93%;
+    --inverse-on-surface: 224 26% 21%;
+    --inverse-primary: 168 100% 21%;
 
+    /* ============================================
+       Shadcn/Radix compatibility aliases
+       ============================================ */
+    --background: var(--surface);
+    --foreground: var(--on-surface);
+    --card: var(--surface-container-high);
+    --card-foreground: var(--on-surface);
+    --popover: var(--surface-container-high);
+    --popover-foreground: var(--on-surface);
+    --primary-shadcn: var(--primary);
+    --primary-foreground: var(--on-primary);
+    --secondary-shadcn: var(--surface-container);
+    --secondary-foreground: var(--on-surface);
+    --muted: var(--surface-container);
+    --muted-foreground: var(--on-surface-variant);
+    --accent: var(--surface-container-high);
+    --accent-foreground: var(--on-surface);
+    --destructive: var(--error-container);
+    --destructive-foreground: var(--error);
+    --border: var(--outline-variant);
+    --input: var(--surface-container-high);
+    --ring: var(--primary);
     --radius: 0.5rem;
   }
 }
 
 @theme {
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
-  
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
-  
+  /* ---- Surfaces ---- */
+  --color-surface: hsl(var(--surface));
+  --color-surface-dim: hsl(var(--surface-dim));
+  --color-surface-container-lowest: hsl(var(--surface-container-lowest));
+  --color-surface-container-low: hsl(var(--surface-container-low));
+  --color-surface-container: hsl(var(--surface-container));
+  --color-surface-container-high: hsl(var(--surface-container-high));
+  --color-surface-container-highest: hsl(var(--surface-container-highest));
+  --color-surface-variant: hsl(var(--surface-variant));
+  --color-surface-bright: hsl(var(--surface-bright));
+
+  /* ---- On-Surface ---- */
+  --color-on-surface: hsl(var(--on-surface));
+  --color-on-surface-variant: hsl(var(--on-surface-variant));
+  --color-on-background: hsl(var(--on-background));
+
+  /* ---- Primary ---- */
   --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  
+  --color-primary-container: hsl(var(--primary-container));
+  --color-primary-fixed: hsl(var(--primary-fixed));
+  --color-primary-fixed-dim: hsl(var(--primary-fixed-dim));
+  --color-on-primary: hsl(var(--on-primary));
+  --color-surface-tint: hsl(var(--surface-tint));
+
+  /* ---- Secondary ---- */
   --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-  
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-  
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
-  
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-  
-  --color-border: hsl(var(--border)); 
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
-  
-  --color-dashboard-bg: hsl(var(--background));
-  --color-dashboard-card: hsl(var(--card));
-  --color-dashboard-text: hsl(var(--foreground));
+  --color-secondary-container: hsl(var(--secondary-container));
+  --color-on-secondary: hsl(var(--on-secondary));
+  --color-on-secondary-container: hsl(var(--on-secondary-container));
+
+  /* ---- Tertiary ---- */
+  --color-tertiary: hsl(var(--tertiary));
+  --color-tertiary-container: hsl(var(--tertiary-container));
+  --color-on-tertiary: hsl(var(--on-tertiary));
+  --color-on-tertiary-container: hsl(var(--on-tertiary-container));
+
+  /* ---- Outline ---- */
+  --color-outline: hsl(var(--outline));
+  --color-outline-variant: hsl(var(--outline-variant));
+
+  /* ---- Error ---- */
+  --color-error: hsl(var(--error));
+  --color-error-container: hsl(var(--error-container));
+
+  /* ---- Shadcn aliases ---- */
+  --color-background: hsl(var(--surface));
+  --color-foreground: hsl(var(--on-surface));
+  --color-card: hsl(var(--surface-container-high));
+  --color-card-foreground: hsl(var(--on-surface));
+  --color-popover: hsl(var(--surface-container-high));
+  --color-popover-foreground: hsl(var(--on-surface));
+  --color-muted: hsl(var(--surface-container));
+  --color-muted-foreground: hsl(var(--on-surface-variant));
+  --color-accent: hsl(var(--surface-container-high));
+  --color-accent-foreground: hsl(var(--on-surface));
+  --color-destructive: hsl(var(--error-container));
+  --color-destructive-foreground: hsl(var(--error));
+  --color-border: hsl(var(--outline-variant));
+  --color-input: hsl(var(--surface-container-high));
+  --color-ring: hsl(var(--primary));
+
+  /* ---- Legacy dashboard aliases (compatibilidade) ---- */
+  --color-dashboard-bg: hsl(var(--surface));
+  --color-dashboard-card: hsl(var(--surface-container-high));
+  --color-dashboard-text: hsl(var(--on-surface));
   --color-dashboard-highlight: hsl(var(--primary));
   --color-dashboard-accent: hsl(var(--primary));
-  --color-dashboard-muted: hsl(var(--muted));
+  --color-dashboard-muted: hsl(var(--on-surface-variant));
+
+  /* ---- Typography ---- */
+  --font-headline: "Plus Jakarta Sans", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-label: "Inter", sans-serif;
+  --font-sans: "Inter", sans-serif;
+
+  /* ---- Border Radius (Design System) ---- */
+  --radius-DEFAULT: 0.125rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.75rem;
+  --radius-full: 9999px;
 }
 
+/* ============================================
+   Global Base
+   ============================================ */
 @layer base {
   * {
     @apply border-border;
   }
-  body {
-    @apply bg-background text-foreground;
+
+  html {
+    font-family: "Inter", sans-serif;
+    color-scheme: dark;
   }
+
+  body {
+    background-color: hsl(var(--surface));
+    color: hsl(var(--on-surface));
+    font-family: "Inter", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Scrollbar estilizada */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--surface-container-low));
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--outline-variant));
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--outline));
+  }
+}
+
+/* ============================================
+   Utility Classes
+   ============================================ */
+
+/* Glassmorphism para modais e dropdowns */
+.glass-card {
+  backdrop-filter: blur(20px);
+  background: rgba(45, 52, 73, 0.4);
+}
+
+/* Gradiente do botão primário */
+.btn-primary-gradient {
+  background: linear-gradient(
+    135deg,
+    hsl(var(--primary)),
+    hsl(var(--primary-container))
+  );
+}
+
+/* Ambient shadow para cards flutuantes */
+.shadow-ambient {
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+}
+
+/* Ghost border (acessibilidade sem quebrar o visual) */
+.ghost-border {
+  border: 1px solid rgba(60, 74, 70, 0.15);
+}
+
+/* Live pulse para indicadores de status */
+.live-pulse {
+  animation: livePulse 2s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(87, 241, 219, 0.4);
+  }
+  50% {
+    opacity: 0.7;
+    box-shadow: 0 0 0 6px rgba(87, 241, 219, 0);
+  }
+}
+
+/* Glow do texto primário em métricas hero */
+.text-primary-glow {
+  text-shadow: 0 0 40px rgba(87, 241, 219, 0.3);
 }

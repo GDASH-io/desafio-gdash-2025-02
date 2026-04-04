@@ -1,14 +1,54 @@
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import axios from "axios";
-import { Loader2, UserPlus } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 type LoginFormProps = {
   onSwitchMode: () => void;
 };
+
+/* ── Input estilizado para o tema escuro ── */
+function ObsInput({
+  label,
+  right,
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement> & {
+  label: string;
+  right?: React.ReactNode;
+}) {
+  const [focused, setFocused] = useState(false);
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between">
+        <label
+          className="text-[11px] font-bold uppercase tracking-widest"
+          style={{ color: "#bacac5" }}
+        >
+          {label}
+        </label>
+        {right}
+      </div>
+      <input
+        {...props}
+        onFocus={(e) => {
+          setFocused(true);
+          props.onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          props.onBlur?.(e);
+        }}
+        className="w-full h-12 px-4 text-sm rounded-lg outline-none transition-all"
+        style={{
+          background: "#0b1326",
+          border: `1px solid ${focused ? "#57f1db" : "rgba(60,74,70,0.40)"}`,
+          color: "#dae2fd",
+          boxShadow: focused ? "0 0 0 3px rgba(87,241,219,0.08)" : "none",
+        }}
+      />
+    </div>
+  );
+}
 
 export function LoginForm({ onSwitchMode }: LoginFormProps) {
   const navigate = useNavigate();
@@ -21,106 +61,124 @@ export function LoginForm({ onSwitchMode }: LoginFormProps) {
     e.preventDefault();
     setLoading(true);
     setError("");
-
     try {
       const response = await axios.post(
         "http://localhost:3000/api/auth/login",
-        {
-          email,
-          password,
-        }
+        { email, password },
       );
-
       const { access_token } = response.data;
       localStorage.setItem("token", access_token);
       navigate("/dashboard");
-    } catch (err) {
-      setError("Email ou senha inválidos.");
+    } catch {
+      setError("Credenciais de acesso incorretas ou inexistentes.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="w-full max-w-[450px] space-y-8 animate-in slide-in-from-left-8 duration-500">
-      <div className="text-center lg:text-left">
-        <h2 className="text-3xl font-bold text-[#151C2F]">Acesse sua conta</h2>
-        <p className="text-gray-500 mt-2">
-          Entre com suas credenciais para continuar.
+    <div className="w-full space-y-8">
+      {/* Header */}
+      <div className="space-y-1">
+        <h2
+          className="text-3xl font-bold tracking-tight"
+          style={{
+            fontFamily: "Plus Jakarta Sans, sans-serif",
+            color: "#dae2fd",
+          }}
+        >
+          Acesse o <span style={{ color: "#57f1db" }}>Portal</span>
+        </h2>
+        <p className="text-sm font-medium" style={{ color: "#bacac5" }}>
+          Insira suas credenciais para monitoramento em tempo real.
         </p>
       </div>
 
-      <form onSubmit={handleLogin} className="space-y-6">
-        <div className="space-y-2">
-          <Label htmlFor="email" className="text-gray-700">
-            Email Corporativo
-          </Label>
-          <Input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            className="h-12 bg-gray-50 border-gray-200 text-gray-900 focus-visible:ring-[#50E3C2]"
-          />
-        </div>
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <Label htmlFor="password" className="text-gray-700">
-              Senha
-            </Label>
+      <form onSubmit={handleLogin} className="space-y-5">
+        <ObsInput
+          label="E-mail Corporativo"
+          type="email"
+          placeholder="nome@vortex.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+
+        <ObsInput
+          label="Senha"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          right={
             <a
               href="#"
-              className="text-sm font-medium text-[#50E3C2] hover:underline"
+              className="text-xs font-bold transition-colors"
+              style={{ color: "#57f1db" }}
             >
-              Esqueceu a senha?
+              Recuperar acesso
             </a>
-          </div>
-          <Input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            className="h-12 bg-gray-50 border-gray-200 text-gray-900 focus-visible:ring-[#50E3C2]"
-          />
-        </div>
+          }
+        />
 
         {error && (
-          <div className="p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm rounded">
+          <div
+            className="p-3 text-xs font-bold rounded-xl"
+            style={{
+              background: "rgba(255,180,171,0.10)",
+              border: "1px solid rgba(255,180,171,0.20)",
+              color: "#ffb4ab",
+            }}
+          >
             {error}
           </div>
         )}
 
-        <Button
+        <button
           type="submit"
-          className="w-full h-12 text-lg font-bold bg-[#50E3C2] cursor-pointer hover:bg-[#42cfae] text-[#151C2F] shadow-lg shadow-[#50E3C2]/20 transition-all hover:scale-[1.01]"
           disabled={loading}
+          className="w-full h-12 text-sm font-bold rounded-lg flex items-center justify-center gap-2 active:scale-[0.98] transition-all group"
+          style={{
+            background: loading
+              ? "rgba(87,241,219,0.50)"
+              : "linear-gradient(135deg, #57f1db, #2dd4bf)",
+            color: "#003731",
+            boxShadow: "0 8px 24px rgba(87,241,219,0.15)",
+          }}
         >
           {loading ? (
-            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            "Entrar na Plataforma"
+            <>
+              Entrar na plataforma
+              <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+            </>
           )}
-        </Button>
+        </button>
       </form>
 
-      <div className="text-center text-sm text-gray-500 relative">
-        <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t border-gray-200" />
-        </div>
-        <span className="relative z-10 bg-white px-2 text-gray-500">
-          Ainda não tem acesso?
-        </span>
-      </div>
-
-      <Button
-        variant="outline"
-        onClick={onSwitchMode}
-        className="w-full h-12 border-2 font-bold bg-[#151C2F] cursor-pointer text-white border-[#151C2F] hover:bg-transparent hover:text-[#151C2F] hover:border-transparent flex items-center gap-2 justify-center transition-all"
+      {/* Footer */}
+      <div
+        className="pt-6 text-center"
+        style={{ borderTop: "1px solid rgba(60,74,70,0.20)" }}
       >
-        <UserPlus className="h-4 w-4" /> Criar Nova Conta
-      </Button>
+        <p className="text-sm" style={{ color: "#bacac5" }}>
+          Ainda não tem uma conta?{" "}
+          <button
+            onClick={onSwitchMode}
+            className="font-bold transition-colors"
+            style={{ color: "#dae2fd" }}
+            onMouseEnter={(e) =>
+              ((e.currentTarget as HTMLButtonElement).style.color = "#57f1db")
+            }
+            onMouseLeave={(e) =>
+              ((e.currentTarget as HTMLButtonElement).style.color = "#dae2fd")
+            }
+          >
+            Solicitar acesso agora
+          </button>
+        </p>
+      </div>
     </div>
   );
 }

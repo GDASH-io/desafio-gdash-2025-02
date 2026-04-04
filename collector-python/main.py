@@ -1,6 +1,7 @@
 import datetime
 import json
-import os  #
+import os
+import random
 import time
 
 import pika
@@ -11,19 +12,26 @@ QUEUE_NAME = "weather_data"
 RABBITMQ_USER = os.getenv("RABBITMQ_USER", "user")
 RABBITMQ_PASS = os.getenv("RABBITMQ_PASS", "password123")
 
-API_URL = "https://api.open-meteo.com/v1/forecast?latitude=-22.9064&longitude=-43.1822&hourly=temperature_2m&current=temperature_2m,relative_humidity_2m,wind_speed_10m"
+CITIES = [
+    {"name": "Rio de Janeiro", "lat": -22.9064, "lon": -43.1822},
+    {"name": "São Paulo", "lat": -23.5475, "lon": -46.6361},
+    {"name": "Nova York", "lat": 40.7128, "lon": -74.0060},
+    {"name": "Tóquio", "lat": 35.6895, "lon": 139.6917},
+    {"name": "Londres", "lat": 51.5074, "lon": -0.1278},
+]
 
 
-def getData():
+def getData(city):
     try:
-        response = requests.get(API_URL)
+        url = f"https://api.open-meteo.com/v1/forecast?latitude={city['lat']}&longitude={city['lon']}&current=temperature_2m,relative_humidity_2m,wind_speed_10m"
+        response = requests.get(url)
 
         if response.status_code == 200:
             data = response.json()
-
             current = data["current"]
 
             weather_info = {
+                "nodeId": city["name"],
                 "temperature": current["temperature_2m"],
                 "humidity": current["relative_humidity_2m"],
                 "wind_speed": current["wind_speed_10m"],
@@ -43,7 +51,6 @@ def getData():
 
 def sendToQueue(data):
     try:
-
         credentials = pika.PlainCredentials(RABBITMQ_USER, RABBITMQ_PASS)
         connection = pika.BlockingConnection(
             pika.ConnectionParameters(host=RABBITMQ_HOST, credentials=credentials)
@@ -55,7 +62,9 @@ def sendToQueue(data):
 
         channel.basic_publish(exchange="", routing_key=QUEUE_NAME, body=message_body)
 
-        print(f"Dados enviados para o RabbitMQ: {data['temperature']}°C")
+        print(
+            f"Dados enviados para o RabbitMQ: {data['nodeId']} - {data['temperature']}°C"
+        )
         connection.close()
 
     except Exception as e:
@@ -66,7 +75,8 @@ if __name__ == "__main__":
     print("🚀 Iniciando Coletor...")
 
     while True:
-        dados = getData()
+        city = random.choice(CITIES)
+        dados = getData(city)
         if dados:
             sendToQueue(dados)
 
