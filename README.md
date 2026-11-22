@@ -1,19 +1,19 @@
 # GDASH 2025/02 - Full Stack Weather Challenge
 
-Solução desenvolvida para o processo seletivo GDASH 2025/02. Uma aplicação Full Stack moderna orientada a eventos, integrando múltiplas linguagens (Python, Go, TypeScript) e serviços para monitoramento climático e geração de insights com IA.
+An event-driven full-stack application integrating multiple programming languages (Python, Go, TypeScript) and services for real-time weather monitoring, asynchronous streaming, and AI-driven insights generation.
 
 ## 📸 Dashboard
 ![](./imgs/example.png)
 
-## 📹 Demonstração (Vídeo)
+## 📹 Video Demo
 
-> **[Clique aqui para assistir ao vídeo explicativo da arquitetura e funcionamento](https://youtu.be/TlMmacwQlFg)**
+> **[Click here to watch the architecture and live demo video](https://youtu.be/TlMmacwQlFg)**
 
 ---
 
-## 🏛️ Arquitetura da Solução
+## 🏛️ System Architecture
 
-O sistema foi desenhado seguindo uma arquitetura de microsserviços e processamento assíncrono:
+The system was designed following a distributed microservices and asynchronous processing architecture:
 
 ```mermaid
 graph LR
@@ -25,108 +25,115 @@ graph LR
     F[AI Module]
     G[Frontend React]
 
-    A -->|Coleta & Envia JSON| B
-    B -->|Consome Mensagens| C
+    A -->|Fetches & Emits JSON| B
+    B -->|Consumes Messages| C
     C -->|"POST /logs"| D
-    D -->|Persiste| E
-    D -->|Gera Insights| F
-    G -->|Consome Dados| D
+    D -->|Persists Data| E
+    D -->|Generates Insights| F
+    G -->|Consumes Data| D
 ```
 
-### Fluxo de Dados:
+### Data Flow:
 
-1. **Python Producer**: Coleta dados climáticos periodicamente (Open-Meteo) e publica na fila.
-2. **RabbitMQ**: Atua como broker de mensagens, garantindo desacoplamento.
-3. **Go Worker**: Consome a fila, processa os dados e os envia para a API.
-4. **Backend (NestJS)**: Gerencia regras de negócio, autenticação (JWT), usuários, persistência no MongoDB e geração de insights de IA.
-5. **Frontend (React)**: Dashboard interativo para visualização de dados e gerenciamento de usuários.
+1. **Python Producer**: Periodically fetches real-time meteorological telemetry (Open-Meteo API) and publishes messages to the queue.
+2. **RabbitMQ**: Acts as an asynchronous message broker, ensuring complete decoupling and high availability.
+3. **Go Worker**: High-concurrency worker consuming messages from RabbitMQ, processing payloads, and streaming them to the backend API via HTTP.
+4. **Backend (NestJS)**: Manages business logic, JWT authentication, user management, MongoDB persistence, and Gemini AI insight generation.
+5. **Frontend (React)**: Interactive dashboard for live data visualization, metrics, and user management.
 
-## 🚀 Tecnologias Utilizadas
+## 🚀 Tech Stack
 
 - **Frontend**: React, Vite, TailwindCSS, shadcn/ui.
-- **Backend**: NestJS (TypeScript), Mongoose.
+- **Backend API**: NestJS (TypeScript), Mongoose.
 - **Worker**: Go (Golang).
 - **Producer**: Python.
-- **Banco de Dados**: MongoDB.
-- **Mensageria**: RabbitMQ.
-- **Infraestrutura**: Docker & Docker Compose.
+- **Database**: MongoDB.
+- **Message Broker**: RabbitMQ.
+- **Infrastructure**: Docker & Docker Compose.
 
-## 📂 Estrutura do Projeto
+## 📂 Project Structure
 
-A estrutura de diretórios reflete a separação de responsabilidades:
+The directory structure reflects a clean separation of concerns:
 
-- `/backend` - API principal em NestJS (Módulos: Auth, Users, Weather, AI-Insight).
-- `/frontend` - Interface do usuário (Dashboard, Login).
-- `/go-worker` - Worker consumidor da fila RabbitMQ.
-- `/python-producer` - Script de coleta de dados climáticos.
-- `docker-compose.yml` - Orquestração de todos os serviços.
+- `/backend` - Core REST API built with NestJS (Modules: Auth, Users, Weather, AI-Insight).
+- `/frontend` - Modern web UI (Dashboard, Login).
+- `/go-worker` - High-performance RabbitMQ queue consumer in Go.
+- `/python-producer` - Meteorological telemetry collection and event dispatch script.
+- `docker-compose.yml` - Multi-container orchestration for the entire stack.
 
-## ⚙️ Como Executar
+## ⚙️ Getting Started
 
-### Pré-requisitos
-- Docker e Docker Compose instalados.
+### Prerequisites
+- Docker and Docker Compose installed.
 
-### Passo a Passo
+### Step-by-Step Setup
 
-1. **Clone o repositório:**
+1. **Clone the repository:**
 ```bash
-git clone [LINK_DO_REPOSITORIO]
-cd REPOSITORIO
+git clone https://github.com/WArbiol/desafio-gdash-2025-02.git
+cd desafio-gdash-2025-02
+git checkout walter-melhado-arbiol-forne
 ```
-2. **Configuração de Variáveis de Ambiente:** Duplique o arquivo de exemplo e renomeie para `.env`:
+
+2. **Environment Variables Configuration:**  
+Duplicate the example environment file and rename it to `.env`:
 ```bash
 cp .env.example .env
 ```
-3. **Atualize a GEMINI KEY**
-- Acesse: [https://aistudio.google.com/](https://aistudio.google.com/)
-- Faça login com sua conta Google.
-- Vá em "Get API Key" / "Obter chave da API"
-- No menu lateral, clique em “**API Keys**” → “**Create API Key**”.
-- Escolha o **projeto** (ou crie um novo).
-- Copie a chave e coloque no `.env` em **GEMINI_API_KEY**
-4. **Subir a aplicação:** Execute o comando abaixo na raiz do projeto para construir e iniciar todos os containers:
+
+3. **Configure Google Gemini API Key:**
+- Go to [Google AI Studio](https://aistudio.google.com/)
+- Sign in with your Google account.
+- Click on "**Get API key**" / "**Create API Key**".
+- Select your project (or create a new one).
+- Copy the key and set it in `.env` under **GEMINI_API_KEY**.
+
+4. **Run the Application:**  
+Execute the command below from the project root to build and launch all containers:
 ```bash
 docker-compose up --build
 ```
-5. **Acessar a Aplicação:**
-- **Frontend (Dashboard)**: [http://localhost:5173](http://localhost:5173).   
-    🔐 **Login Padrão**:
-    - Email: admin@example.com
-    - Senha: 123456
+
+5. **Access the Services:**
+- **Frontend (Dashboard)**: [http://localhost:5173](http://localhost:5173)  
+  🔐 **Default Credentials**:
+  - Email: `admin@example.com`
+  - Password: `123456`
 - **Backend (API)**: [http://localhost:3000](http://localhost:3000)
-- **RabbitMQ Management**: [http://localhost:15672](http://localhost:15672).   
-    🔐 **Login Padrão**:
-    - Username: guest
-    - Password: guest
+- **RabbitMQ Management Console**: [http://localhost:15672](http://localhost:15672)  
+  🔐 **Default Credentials**:
+  - Username: `guest`
+  - Password: `guest`
 
-## 📚 Documentação da API
+## 📚 API Endpoints
 
-### Autenticação
-- `POST /api/auth/login` - Autentica usuário e retorna token JWT.
+### Authentication
+- `POST /api/auth/login` - Authenticates user and returns JWT token.
 
-### Clima (Weather)
-- `GET /api/weather/logs` - Lista logs climáticos (suporta filtro `?date=YYYY-MM-DD`).
-- `GET /api/weather/insight-now` - Gera análise de IA com base nos dados climáticos (suporta filtro `?date=YYYY-MM-DD`).
-- `GET /api/weather/export.csv` - Exporta dados em formato CSV.
-- `GET /api/weather/export.xlsx` - Exporta dados em formato Excel (XLSX).
+### Weather
+- `GET /api/weather/logs` - Retrieves meteorological logs (supports filter `?date=YYYY-MM-DD`).
+- `GET /api/weather/insight-now` - Generates LLM analysis based on weather data (supports filter `?date=YYYY-MM-DD`).
+- `GET /api/weather/export.csv` - Exports weather logs in CSV format.
+- `GET /api/weather/export.xlsx` - Exports weather logs in Excel (XLSX) format.
 
-### Usuários (CRUD)
-- `POST /api/users` - Cria um novo usuário.
-- `GET /api/users` - Lista todos os usuários.
-- `GET /api/users/:id` - Busca um usuário pelo ID.
-- `PATCH /api/users/:id` - Atualiza dados de um usuário.
-- `DELETE /api/users/:id` - Remove um usuário.
+### Users (CRUD)
+- `POST /api/users` - Creates a new user.
+- `GET /api/users` - Lists all registered users.
+- `GET /api/users/:id` - Retrieves a user by ID.
+- `PATCH /api/users/:id` - Updates user profile.
+- `DELETE /api/users/:id` - Deletes a user account.
 
-## ✅ Funcionalidades Implementadas
+## ✅ Key Highlights & Features
 
-- **Coleta de Dados**: Script Python buscando dados reais de clima.
-- **Fila de Processamento**: Integração robusta via RabbitMQ.
-- **Worker de Alta Performance**: Processamento de mensagens em Go.
-- **API Restful**: NestJS com arquitetura modular.
-- **Autenticação**: Sistema de Login e Proteção de Rotas (JWT).
-- **IA Insights**: Geração de análises inteligentes baseadas no clima.
-- **Exportação**: Download de dados em CSV/XLSX.
-- **Dashboard**: Interface moderna e responsiva.
+- **Automated Data Ingestion**: Python script collecting real-time meteorological data.
+- **Asynchronous Processing Pipeline**: Decoupled message queue via RabbitMQ.
+- **High-Performance Worker**: Concurrent message consumption built with Go.
+- **Modular RESTful API**: Enterprise structure with NestJS.
+- **Authentication & Security**: Robust JWT-based login and route protection.
+- **AI Insights**: Automated climate condition analysis powered by Google Gemini.
+- **Data Export**: Streaming file generation for CSV and Excel formats.
+- **Modern Dashboard UI**: Clean, responsive frontend built with TailwindCSS and shadcn/ui.
 
+---
 
-Desenvolvido por Walter Melhado Arbiol Forne -> [LinkedIn](https://www.linkedin.com/in/walter-melhado-arbiol-forne-818656211/)
+Developed by **Walter Melhado Arbiol Forne** → [LinkedIn](https://www.linkedin.com/in/walter-m-818656211/)
